@@ -733,7 +733,9 @@ Read means the file was opened and its body is the basis of what the artifact sa
 | `docs/artifacts/` — this process's own artifacts | 2 | Read — `discovery/system-inventory.md` and `environment/development-case.md` are this process's output, not the existing system | — |
 
 ## Traceability
-Every element below was recovered from the code, not derived from a declared requirement: the `EP-NNN` rows come from the entry points the repository exposes, the `AN-NNN` rows from what the tree and the commit record show. Their `Traces From` is therefore empty, and the anchor written beside each in Perimeter and Anomalies is its source. The `Traces To` column carries the one technical dependency worth registering: an anomaly that sits on an entry point depends on it, and `model_add_trace` is called in the row's direction `AN-NNN -> EP-NNN`.
+Every element below was recovered from the code, not derived from a declared requirement: the `EP-NNN` rows come from the entry points the repository exposes, the `AN-NNN` rows from what the tree and the commit record show. Their `Traces From` is therefore empty, and the anchor written beside each in Perimeter and Anomalies is its source.
+
+Two anomalies sit on an entry point and carry a `DependsOn` edge to it. AN-006 is a defect in how the OpenIddict token cache behaves, and it is observable at `EP-011` — the token endpoint — and at `EP-014`, the cleanup worker that reads and deletes the same cache. AN-008 is a template family the documentation offers and `templates/` lacks; it is reachable only through `EP-004`, the CLI command that generates a microservice solution from its own embedded templates. The other fifteen anomalies sit on code that no entry point of this delivery passes through — a store with no UI (AN-010), a schema with no runtime (AN-001), a document that contradicts the code (AN-003, AN-004, AN-017), a duplicated asset set (AN-011), a superseded module (AN-005) — so they carry no edge, and their anchor is their evidence.
 
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
@@ -773,15 +775,15 @@ Every element below was recovered from the code, not derived from a declared req
 | EP-034 | — | — | — |
 | EP-035 | — | — | — |
 | EP-036 | — | — | — |
-| AN-001 | — | DependsOn | EP-006 |
-| AN-002 | — | DependsOn | EP-025, EP-027 |
+| AN-001 | — | — | — |
+| AN-002 | — | — | — |
 | AN-003 | — | — | — |
 | AN-004 | — | — | — |
-| AN-005 | — | DependsOn | EP-011, EP-012 |
+| AN-005 | — | — | — |
 | AN-006 | — | DependsOn | EP-011, EP-014 |
 | AN-007 | — | — | — |
 | AN-008 | — | DependsOn | EP-004 |
-| AN-009 | — | DependsOn | EP-017 |
+| AN-009 | — | — | — |
 | AN-010 | — | — | — |
 | AN-011 | — | — | — |
 | AN-012 | — | — | — |
