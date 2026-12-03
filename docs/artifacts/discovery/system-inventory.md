@@ -720,7 +720,7 @@ Read means the file was opened and its body is the basis of what the artifact sa
 ## Traceability
 Every element below was recovered from the code, not derived from a declared requirement: the `EP-NNN` rows come from the entry points the repository exposes, the `AN-NNN` rows from what the tree and the commit record show. Their `Traces From` is therefore empty, and the anchor written beside each in Perimeter and Anomalies is its source.
 
-Two anomalies sit on an entry point and carry a `DependsOn` edge to it. AN-006 is a defect in how the OpenIddict token cache behaves, and it is observable at `EP-011` — the token endpoint — and at `EP-014`, the cleanup worker that reads and deletes the same cache. AN-008 is a template family the documentation offers and `templates/` lacks; it is reachable only through `EP-004`, the CLI command that generates a microservice solution from its own embedded templates. The other seventeen anomalies sit on code that no entry point of this delivery passes through — a schema whose module is licensed and absent (AN-001), documents for two tools that are not here (AN-002, AN-004, AN-016), a duplicated asset set (AN-010), a superseded module (AN-005), a binary with no source (AN-017), a version authority split four ways (AN-018), the owner's brief itself (AN-019) — so they carry no edge, and their anchor is their evidence.
+Two anomalies sit on an entry point and carry a `DependsOn` edge to it. AN-006 is a defect in how the OpenIddict token cache behaves, and it is observable at `EP-011` — the token endpoint — and at `EP-014`, the cleanup worker that reads and deletes the same cache. AN-008 is a template family the documentation offers and `templates/` lacks; it is reachable only through `EP-004`, the CLI command that generates a microservice solution from its own embedded templates. The other seventeen anomalies sit on code that no entry point of this delivery passes through — a schema whose module is licensed and absent (AN-001), a documentation folder for a tool that is not here (AN-002), documents the code contradicts (AN-003, AN-004, AN-016), a duplicated asset set (AN-010), a superseded module (AN-005), a binary with no source (AN-017), a version authority split four ways (AN-018), the owner's brief itself (AN-019) — so they carry no edge, and their anchor is their evidence.
 
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
@@ -759,7 +759,6 @@ Two anomalies sit on an entry point and carry a `DependsOn` edge to it. AN-006 i
 | EP-033 | — | — | — |
 | EP-034 | — | — | — |
 | EP-035 | — | — | — |
-| EP-036 | — | — | — |
 | AN-001 | — | — | — |
 | AN-002 | — | — | — |
 | AN-003 | — | — | — |
