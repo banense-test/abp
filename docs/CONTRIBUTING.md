@@ -122,6 +122,8 @@ A change request carries, as independent axes, a `severity:*` label declared by 
 | "Before sending a pull request for Angular UI changes, please also read the main [Contribution Guide](index.md)." | `docs/en/contribution/angular-ui.md` |
 | "Commit your changes and open a pull request on GitHub, referencing the related issue." | `docs/en/contribution/angular-ui.md` |
 
+**Where the owner's text now sits.** The owner granted, on 2026-12-03, one line at the top of each of his contribution guides — `CONTRIBUTING.md`, `docs/en/contribution/index.md`, `docs/en/contribution/angular-ui.md` and `npm/ng-packs/CONTRIBUTING.md` — pointing to this file, with his own text word for word underneath. That line is the only text this process added to any of them; `npm/ng-packs/guides/DEVELOPMENT_GUIDE.md` was not part of the request and stands exactly as he wrote it. The rules tabled above are his, unedited, and remain the record of how the existing system was contributed to.
+
 ### 2. Where the branching and deployment rules are
 
 This file does not state the branching or the deployment rules, because each is owned by the role that writes it and each is one document to keep current rather than two:
@@ -160,7 +162,7 @@ The test material is the repository's own. The trees are `framework/test/` (one 
 - A test verifies an element of the design or a requirement and cites it by its identifier; a test that only exercises a helper is recorded under the class or file it exercises.
 
 ### 5. What a review checks
- 
+
 A change is reviewed when its branch carries `ready-for-review`. A review checks exactly these, and nothing about the reviewer's taste:
 
 1. **Trace.** Every element the change adds or alters cites what it comes from — a declared requirement, a use case, an entry point of the existing system, or the source anchor it was read from. An element with no upstream is not approvable.
