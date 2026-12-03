@@ -1,9 +1,9 @@
 ## Document Control
-
 Phase: Survey
-Status: Draft — Document Control, Perimeter, Technology and Size, Persistent Data and Documentation are written; History, Anomalies, Priorities and Coverage are written by the stages that follow
+Status: Draft — all sections produced and written for this iteration; produced for the end-of-Survey milestone review, not yet approved. Four measurement tools were unavailable (recorded in Coverage): no `EP-NNN` is registered in the trace graph, and their anchors are the paths and lines written in Perimeter
 Milestone Target: end-of-Survey (SBC) — not yet achieved
 Owner: Software Archaeologist
+Iteration: 1 (Cycle 1)
 
 ## Perimeter
 The delivered system is a framework and a module set, not an application: what it does for its users is done by whatever solution is generated from `templates/` on top of `framework/src/`. The boundary drawn here is the boundary of the repository — 28,812 entries — with everything it reaches over a network outside it.
