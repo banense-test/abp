@@ -621,76 +621,10 @@ end note
 One thing the history changes about the reading. The two weeks read here are not a normal period: they are the hardening of a release branch, and `auto-merge-forward` commits — merging `rel-11.0` down into `dev`, or `rel-10.7` up into `rel-11.0` — account for a large share of the merge rows in every window. A reading of "unstable" taken from these 50 commits is a reading of a release being stabilised, not of a system in trouble; the areas that carry the same fixes release after release are the ones to watch in Excavation, and the OpenIddict cache is the clearest example, with eight commits on one theme in nine days.
 
 ## Anomalies
-Nineteen anomalies. Five are things the delivery does not contain but its own list of contents says it does — the starkest being `docs/en/modules/index.md`, which omits five of the eighteen delivered modules and lists one module that is not delivered. Four are areas whose commit record or configuration shows them being reworked on one theme. Five are single entities that stand far from the rest of this system and are not obviously wrong, only unusual. Four are packaging and hygiene residue. One is the owner's brief itself: it states nothing the delivery can be measured against, which is why Priorities rests on code weight and commit activity rather than on what the owner said matters.
-
-The free-versus-licensed split of the module documentation is **not** an anomaly: `docs/en/modules/index.md` marks every Pro module with a `(Pro)` suffix and its own page, and the free page for each module describes only what ships in `modules/`. An earlier reading of this table treated that split as an absence; it was wrong and is corrected here.
-
-```plantuml
-@startuml
-title Anomalies of the delivery — grouped by kind, with the area each lands on
-
-skinparam componentStyle rectangle
-skinparam packageStyle rectangle
-
-package "Missing from the delivery — code or a delivery list naming what is not here" {
-  component "AN-001\n50 low-code schemas ship at 10.8;\nthe licensed module they describe is not here" as AN001
-  component "AN-002\nstudio/ and suite/ document two tools\nthe repository does not hold" as AN002
-  component "AN-008\nmicroservice templates inside the CLI,\nnot under templates/" as AN008
-  component "AN-016\nmodule index omits five delivered modules\nand lists one that is not delivered" as AN016
-  component "AN-017\nsmtp-prober-email-sender.exe,\nno source anywhere" as AN017
-}
-
-package "Document contradicted by the code" {
-  component "AN-003\nSECURITY.md supports 7.x,\nthe delivery ships 11.0.1" as AN003
-  component "AN-004\nrelease-schedule table\nstops at 10.0" as AN004
-}
-
-package "Unstable area — read from the commit record" {
-  component "AN-006\nOpenIddict entity cache,\n8 commits in 9 days" as AN006
-  component "AN-009\nAngular test harness doubled:\n13 packages carry jest and vitest" as AN009
-}
-
-package "Exceptional entity" {
-  component "AN-005\nIdentityServer4 4.1.2 still\na first-class build target" as AN005
-  component "AN-007\nMySql.EntityFrameworkCore\n11.0.0-preview in a shipping package" as AN007
-  component "AN-010\nfive copies of the flag-icon set,\n1,349 files" as AN010
-  component "AN-015\ntwo generated solutions committed\nas benchmark fixtures" as AN015
-  component "AN-018\nfour package-version authorities,\nnot one" as AN018
-}
-
-package "Quality and style" {
-  component "AN-011\nmodule source packaged twice,\noutside any build" as AN011
-  component "AN-012\n_deleted/, a stub, four design sources,\nthree working notes" as AN012
-  component "AN-013\ncommon.ps1.bak and a file\nnamed 0" as AN013
-  component "AN-014\n.claude/settings.local.json\ncommitted" as AN014
-}
-
-package "Short of the owner's brief" {
-  component "AN-019\nthe brief states no goal,\nscope or go-live criterion" as AN019
-}
-
-note right of AN001
-  The page opens with "You must have an ABP
-  Team or a higher license". The module is
-  declared licensed — what is unusual is that
-  its 50 descriptor schemas ship in this
-  repository, at a version behind the line.
-end note
-
-note bottom of AN006
-  Highest blast radius in the reading: this
-  module issues every token in a generated
-  application, and the cache is where the
-  defects keep landing.
-end note
-
-@enduml
-```
-
 | ID | Anomaly | Kind | Evidence | Likelihood | Impact |
 |---|---|---|---|---|---|
 | AN-001 | Fifty JSON schemas and a public manifest for the low-code metadata model ship at the repository root, describing a licensed module whose runtime is not in this delivery — and the manifest is a version behind the line the code is on. `docs/en/low-code/index.md` opens "You must have an ABP Team or a higher license to use this module", so the runtime's absence is declared; what is not declared is that `schemas/low-code/manifest.json` publishes `"version": "10.8"` with a `publicBaseUrl` under `rel-10.8`, while `global.json` pins SDK `11.0.100` and `common.props` carries `11.1.0-preview`. The schemas are a published contract at a version no longer current | Missing from the delivery | `schemas/low-code/manifest.json` (`"version": "10.8"`, `publicBaseUrl .../rel-10.8`); `schemas/low-code/definitions/` (50 files); `docs/en/low-code/index.md` (licence line, runtime services named; 42 files in the folder); `global.json` (`11.0.100`); `common.props` (`11.1.0-preview`); `framework/src/` and `modules/` (no low-code package or folder) | likely | moderate |
-| AN-002 | Two documentation folders describe products the repository does not contain, and nothing in either folder says so: `docs/en/studio/` (178 files) documents ABP Studio — a cross-platform desktop tool with a solution explorer, a solution runner, Kubernetes profiles, application monitoring and an AI agent — and `docs/en/suite/` (17 files) documents ABP Suite, the code generator. Neither tool's source is anywhere in the tree, and unlike the module pages, which `docs/en/modules/index.md` splits explicitly into free and `(Pro)`, these folders carry no marker of that kind | Missing from the delivery | `docs/en/studio/` (178 files); `docs/en/suite/` (17 files); `docs/en/modules/index.md` (the `(Pro)` convention the other folders follow); repository tree (no Studio or Suite source) | likely | moderate |
+| AN-002 | `docs/en/studio/` (178 files) documents ABP Studio — a cross-platform desktop application — and nothing in its index page says the tool is not in this repository. The page reads "ABP Studio is a cross-platform desktop application for ABP and .NET developers" and moves straight to installation; there is no licence line, no source pointer and no statement of absence, and no Studio source exists anywhere in the tree. By contrast `docs/en/suite/index.md` does declare its terms ("You must have an ABP Team or a higher license to use the ABP Suite"), so the delivery already has the convention Studio's page does not follow. A reader learns that Studio exists and how to install it, but cannot learn from the page that its code is elsewhere | Missing from the delivery | `docs/en/studio/index.md` (831 bytes: description, installation pointer, no licence or source statement); `docs/en/studio/` (178 files); `docs/en/suite/index.md` (the licence line Studio's page lacks); repository tree (no Studio source) | likely | moderate |
 | AN-003 | `SECURITY.md` states a supported-version table of `7.x.x` supported and `< 7.0.0` unsupported, while the delivery ships `11.0.1` and the code in the tree is `11.1.0-preview`. A vulnerability reporter reads that table and concludes the current release is out of support | Document contradicted by the code | `SECURITY.md` (supported-version table); `latest-versions.json` (`11.0.1`); `common.props` (`Version 11.1.0-preview`) | likely | high |
 | AN-004 | `docs/en/release-info/index.md` publishes the versioning and support policy — a two-year lifecycle, Active then LTS — but its release-schedule table still lists only `^10.0.0 Active` and `^9.0.0 LTS`, while 11.0 shipped on 2026-11-19 and the release notes record it. The policy document cannot be used to answer "is 11.0 in support" | Document contradicted by the code | `docs/en/release-info/index.md` (release-schedule table); `docs/en/release-info/release-notes.md` (11.0, 2026-11-19); `latest-versions.json` (`11.0.1`) | likely | moderate |
 | AN-005 | Two authorisation servers are shipped and built side by side: the OpenIddict module (`OpenIddict.* 7.10.0`) and the IdentityServer module pinned to `IdentityServer4 4.1.2` and `IdentityServer4.AspNetIdentity 4.1.2` — a library its own vendor discontinued in favour of Duende. The migration guide `identityserver-to-openiddict.md` documents the path away from it, yet the module is still a first-class build target with its own EF Core and MongoDB stores, a `TokenCleanupBackgroundWorker` and a permission provider | Exceptional entity | `modules/identityserver/` (236 files); `Directory.Packages.props` (`IdentityServer4 4.1.2`); `docs/en/release-info/migration-guides/identityserver-to-openiddict.md`; `modules/openiddict/` | possible | high |
