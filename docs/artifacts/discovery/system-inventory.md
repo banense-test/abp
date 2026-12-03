@@ -1,7 +1,7 @@
 ## Document Control
 
 Phase: Survey
-Status: Draft — Perimeter is written this iteration; Technology and Size, Persistent Data, History, Anomalies, Priorities and Coverage are written by the stages that follow
+Status: Draft — Document Control, Perimeter, Technology and Size, Persistent Data and Documentation are written; History, Anomalies, Priorities and Coverage are written by the stages that follow
 Milestone Target: end-of-Survey (SBC) — not yet achieved
 Owner: Software Archaeologist
 
@@ -135,7 +135,7 @@ end note
 
 | Component | Kind | Responsibility | Implemented by |
 |---|---|---|---|
-| Volo.Abp.Core | Layer | The base every other package builds on: the module system (`AbpModule` with its six lifecycle hooks, `ModuleLoader`, `ModuleManager`, `DependsOnAttribute`), conventional dependency injection, type and assembly finding, exceptions, threading, retry, GUIDs, virtual-file primitives | `framework/src/Volo.Abp.Core/` |
+| Volo.Abp.Core | Layer | The base every other package builds on: the module system (`AbpModule` with its lifecycle hooks, `ModuleLoader`, `ModuleManager`, `DependsOnAttribute`), conventional dependency injection, type and assembly finding, exceptions, threading, retry, GUIDs, virtual-file primitives | `framework/src/Volo.Abp.Core/` |
 | DDD building blocks | Layer | Entities, aggregate roots, value objects, repositories and their registration, domain services, entity change events and their distributed-event mapping, application services with the CRUD and DTO contracts | `framework/src/Volo.Abp.Ddd.Domain/`; `framework/src/Volo.Abp.Ddd.Domain.Shared/`; `framework/src/Volo.Abp.Ddd.Application/`; `framework/src/Volo.Abp.Ddd.Application.Contracts/` |
 | Unit of work and data | Layer | The ambient unit of work, its transaction boundary and rollback, database and transaction API binding, connection-string resolution, data filters (soft delete, multi-tenant), data seeding | `framework/src/Volo.Abp.Uow/`; `framework/src/Volo.Abp.Data/` |
 | Cross-cutting services | Layer | The framework's reusable concerns, each an independent package: authorization and permissions, auditing, validation, features and global features, settings, multi-tenancy, localisation, timing, caching, blob storing, event bus (local and distributed, inbox and outbox), background jobs and workers, distributed locking, emailing, SMS, text templating, imaging, JSON, object extending and mapping, specifications, serialization, security and claims, Dapr, AI and AgentTools | `framework/src/Volo.Abp.Authorization/`; `framework/src/Volo.Abp.Auditing/`; `framework/src/Volo.Abp.Validation/`; `framework/src/Volo.Abp.Features/`; `framework/src/Volo.Abp.Settings/`; `framework/src/Volo.Abp.MultiTenancy/`; `framework/src/Volo.Abp.Localization/`; `framework/src/Volo.Abp.Caching/`; `framework/src/Volo.Abp.BlobStoring/`; `framework/src/Volo.Abp.EventBus/`; `framework/src/Volo.Abp.BackgroundJobs/`; `framework/src/Volo.Abp.BackgroundWorkers/`; `framework/src/Volo.Abp.DistributedLocking/`; `framework/src/Volo.Abp.Emailing/`; `framework/src/Volo.Abp.TextTemplating/`; `framework/src/Volo.Abp.ObjectExtending/`; `framework/src/Volo.Abp.AI/`; `framework/src/Volo.Abp.AgentTools/` |
@@ -224,7 +224,7 @@ end note
 | EP-029 | The Blogging site — post list, post detail, new and edit post, members | Screen | Blog author and reader | `modules/blogging/src/Volo.Blogging.Web/Pages/Blogs/Posts/Index.cshtml`; `modules/blogging/src/Volo.Blogging.Web/Pages/Blogs/Posts/Detail.cshtml` |
 | EP-030 | The virtual file explorer page — browses the application's virtual file system and shows a file's content | Screen | Developer or administrator | `modules/virtual-file-explorer/src/Volo.Abp.VirtualFileExplorer.Web/Pages/VirtualFileExplorer/Index.cshtml` |
 | EP-031 | The client simulation page — starts a scenario run and shows its snapshot | Screen | Performance tester | `modules/client-simulation/src/Volo.ClientSimulation.Web/Pages/ClientSimulation/Index.cshtml`; `modules/client-simulation/src/Volo.ClientSimulation.Web/Pages/ClientSimulation/SimulationArea.cshtml` |
-| EP-032 | The audit-log screens the docs describe — list, detail and entity-change modals — reading what `AuditingStore` writes | Screen | Administrator | `modules/audit-logging/src/Volo.Abp.AuditLogging.Domain/Volo/Abp/AuditLogging/AuditLog.cs`; `docs/en/modules/audit-logging.md` — the domain and stores are in the tree, no Razor page for these screens is under `modules/audit-logging/src/` |
+| EP-032 | The audit-log screens the documentation describes — list, detail and entity-change modals — reading what `AuditingStore` writes | Screen | Administrator | `modules/audit-logging/src/Volo.Abp.AuditLogging.Domain/Volo/Abp/AuditLogging/AuditLog.cs`; `docs/en/modules/audit-logging.md` — the domain and stores are in the tree, no Razor page for these screens is under `modules/audit-logging/src/` |
 | EP-033 | The basic theme demo applications — one page per tag helper and per Blazor component | Screen | Application developer | `modules/basic-theme/test/Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.Demo/Pages/Components/`; `modules/basic-theme/test/Volo.Abp.AspNetCore.Mvc.UI.Theme.Basic.Demo/Pages/Components/` |
 | EP-034 | `github-changelog-generator` — a Go console tool that reads a repository's issues and writes release notes | Service operation | Maintainer, from the command line | `tools/github-changelog-generator/src/GithubChangelogGenerator/main.go` |
 | EP-035 | `LocalizationKeySynchronizer` — a console tool that compares localisation JSON files and reports missing keys | Service operation | Maintainer, from the command line | `tools/localization-key-synchronizer/src/Program.cs` |
@@ -232,7 +232,226 @@ end note
 
 Rows EP-004, EP-012, EP-015, EP-032 and EP-036 state the entry point as the code declares it; their bodies were not opened this iteration, so what each does beyond its declared contract is a hypothesis until Excavation reads it. The bodies behind EP-001 to EP-011, EP-013, EP-014 and EP-016 were opened and are recorded from what they run.
 
+## Technology and Size
+
+One repository, five build systems' worth of technology: .NET (C# and Razor), TypeScript and Angular, PowerShell orchestration, JSON-schema metadata, and two auxiliary tools in Go and C#. The .NET side is the largest by far — 5,993 files in `framework/src` and 1,767 in `framework/test` alone.
+
+**Versions, from the four files that hold them.** `global.json` pins SDK `11.0.100` with `rollForward: latestFeature`. `common.props` sets `Version` to `11.1.0-preview` and `LeptonXVersion` to `6.1.0-preview`, and licenses the packages `LGPL-3.0-only`. `Directory.Packages.props` turns on central package management and pins every dependency in one place — `Microsoft.EntityFrameworkCore 11.0.0`, `OpenIddict.* 7.10.0`, `IdentityServer4 4.1.2`, `Autofac 9.1.0`, `MongoDB.Driver 3.14.1`, `RabbitMQ.Client 7.1.2`, `Confluent.Kafka 2.11.1`, `Elastic.Clients.Elasticsearch 8.19.27`, `Blazorise 2.3.0`, `MudBlazor 9.7.0`, `Microsoft.SemanticKernel 1.71.0`, `ModelContextProtocol 1.1.0`, `TickerQ 10.2.0`. Two pins are deliberately off the release line and the file says why: `MySql.EntityFrameworkCore 11.0.0-preview`, with the comment that 10.x fails on EF Core 11, and `Microsoft.AspNetCore.Razor.Language 6.0.36`, held on the 6.0 line while the rest of ASP.NET Core is `11.0.0`. `latest-versions.json` tops out at `11.0.1` (`leptonx 6.0.1`) — the released version the CLI advertises — while `common.props` already carries `11.1.0-preview` for the code in the tree.
+
+**Angular.** `npm/ng-packs/package.json` is an Nx workspace on Angular `~22.1.0`, TypeScript `~6.0.0`, Nx `~22.7.5`; it runs tests on two harnesses at once — Jest `~30.4.2` with `jest-preset-angular`, and Vitest `^4.0.0` — the packages migrating one at a time. Its own `license` field reads `MIT`, unlike the .NET packages' `LGPL-3.0-only`.
+
+```plantuml
+@startuml
+title Technology per area, with the version each area is pinned to
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "Version authorities" {
+  component ["global.json\nSDK 11.0.100, rollForward latestFeature"] as V1
+  component ["common.props\nVersion 11.1.0-preview\nLeptonXVersion 6.1.0-preview\nLGPL-3.0-only"] as V2
+  component ["Directory.Packages.props\ncentral package management\n~200 pinned PackageVersion"] as V3
+  component ["latest-versions.json\n11.0.1 released, leptonx 6.0.1"] as V4
+  component ["npm/ng-packs/package.json\nAngular ~22.1.0, TS ~6.0.0, Nx ~22.7.5\nMIT"] as V5
+}
+
+package ".NET — C#, Razor, MSBuild" {
+  component ["framework/src\n5,993 files\nVolo.Abp.* packages"] as A_FW
+  component ["framework/test\n1,767 files\nxunit, Shouldly, NSubstitute"] as A_FWT
+  component ["modules/\n5,305 files, 18 solutions\nper-module .slnx + .abpmdl + .abppkg"] as A_MOD
+  component ["templates/\n1,463 files\n7 template families"] as A_TPL
+  component ["test/ benchmark and perf harnesses\n674 files"] as A_TEST
+}
+
+package "TypeScript / Angular" {
+  component ["npm/ng-packs\n1,544 files\nNx workspace, 16 packages"] as A_NG
+  component ["npm/packs\n192 files\nasset packs with abp.resourcemapping.js"] as A_PACKS
+}
+
+package "Scripting and configuration" {
+  component ["build/, deploy/, nupkg/\nPowerShell .ps1"] as A_PS
+  component [".github/workflows\n13 YAML workflows"] as A_YML
+  component ["schemas/low-code\n50 JSON Schema files + manifest"] as A_JSON
+}
+
+package "Other languages" {
+  component ["tools/github-changelog-generator\nGo, cobra CLI"] as A_GO
+  component ["tools/localization-key-synchronizer\nC# console"] as A_CS
+}
+
+V1 --> A_FW : SDK resolves
+V2 --> A_FW : version, licence
+V3 --> A_FW : every dependency
+V3 --> A_MOD
+V3 --> A_TPL
+V4 --> A_FW : what the CLI advertises
+V5 --> A_NG
+
+note right of A_FW
+  Volo.Abp.Core targets
+  netstandard2.0;netstandard2.1;
+  net8.0;net9.0;net10.0;net11.0
+  in one package.
+end note
+
+note bottom of A_MOD
+  Each module is its own solution (.slnx) with an
+  abpmdl descriptor and per-package abppkg files —
+  18 build roots, not one.
+end note
+
+@enduml
+```
+
+| Area | Language | Platform and frameworks, with version | Files | Anchor |
+|---|---|---|---|---|
+| `framework/src` | C#, Razor, JSON | .NET; `TargetFrameworks` = `netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0;net11.0`; SDK `11.0.100`; version `11.1.0-preview`; ASP.NET Core `11.0.0`, EF Core `11.0.0`, OpenIddict `7.10.0`, Autofac `9.1.0` | 5,993 | `framework/src/`; `global.json`; `common.props`; `Directory.Packages.props`; `framework/src/Volo.Abp.Core/Volo.Abp.Core.csproj` |
+| `framework/test` | C# | .NET; xunit `2.9.3`, Shouldly `4.3.0`, NSubstitute `5.3.0`, coverlet `6.0.4`; every project ends `.Tests` or `.TestBase`, which `Directory.Build.props` uses to set `IsTestProject` | 1,767 | `framework/test/`; `Directory.Build.props`; `Directory.Packages.props` |
+| `framework/` root | MSBuild XML | `Volo.Abp.slnx` (the solution), `Volo.Abp.abpsln`, `Volo.Abp.abpmdl`, `Volo.Abp.sln.DotSettings` | 5, plus the two folders | `framework/Volo.Abp.slnx`; `framework/Volo.Abp.abpmdl` |
+| `modules/` | C#, Razor, SCSS | .NET on the `11.0.0` line; each module its own `.slnx` and `.abpmdl`, each package an `.abppkg`; EF Core `11.0.0` and MongoDB.Driver `3.14.1` for the two store families | 5,305 | `modules/`; `modules/identity/Volo.Abp.Identity.slnx`; `modules/identity/Volo.Abp.Identity.abpmdl` |
+| `modules/cms-kit` | C#, Razor, SCSS, JS | .NET; host apps including an IdentityServer host, Docker Compose and a `database/` Dockerfile for migrations | 949 | `modules/cms-kit/`; `modules/cms-kit/docker-compose.yml`; `modules/cms-kit/database/Dockerfile` |
+| `modules/blogging` | C#, Razor, SCSS, JS | .NET; an MVC site with its own SCSS build (`compilerconfig.json`, `gulpfile.js`, `yarn.lock`) | 421 | `modules/blogging/`; `modules/blogging/src/Volo.Blogging.Web/compilerconfig.json` |
+| `modules/openiddict` | C#, Razor, TypeScript | .NET; OpenIddict `7.10.0`; the `app/` folder holds five demo clients, one of them an Angular workspace | 466 | `modules/openiddict/`; `modules/openiddict/app/angular/package.json`; `Directory.Packages.props` |
+| `modules/identity` | C#, Razor | .NET; ASP.NET Core Identity, with Blazor, Blazor WebAssembly, MudBlazor and MVC UI faces | 551 | `modules/identity/`; `modules/identity/src/Volo.Abp.Identity.AspNetCore/` |
+| `modules/identityserver` | C# | .NET; `IdentityServer4 4.1.2` and `IdentityServer4.AspNetIdentity 4.1.2` — the pre-OpenIddict line, still built | 236 | `modules/identityserver/`; `Directory.Packages.props` |
+| `modules/docs` | C#, Razor, TypeScript, SCSS | .NET; Octokit `14.0.0`, Markdig.Signed `0.42.0`, Elastic.Clients.Elasticsearch `8.19.27`, PDFsharp `6.2.4`, Scriban `7.2.5` | 595 | `modules/docs/`; `Directory.Packages.props`; `modules/docs/src/Volo.Docs.Domain/Volo/Docs/GitHub/Documents/GithubDocumentSource.cs` |
+| `modules/basic-theme` | C#, Razor, CSS, JS | .NET; Blazorise `2.3.0` and MudBlazor `9.7.0`; two demo applications per UI family | 305 | `modules/basic-theme/`; `Directory.Packages.props` |
+| `modules/permission-management` | C#, Razor, Blazor, JS | .NET; MVC, Blazor, Blazor Server, Blazor WebAssembly and MudBlazor UI packages | 295 | `modules/permission-management/src/` |
+| `modules/setting-management` | C#, Razor, Blazor, JS | .NET; the same five UI faces, plus a demo app | 282 | `modules/setting-management/src/` |
+| `modules/feature-management` | C#, Razor, Blazor, JS | .NET; five UI faces; Riok.Mapperly `4.3.1` for its mapping | 246 | `modules/feature-management/src/` |
+| `modules/tenant-management` | C#, Razor, Blazor, JS | .NET; five UI faces, Mapperly mapping | 210 | `modules/tenant-management/src/` |
+| `modules/blob-storing-database` | C# | .NET; EF Core `11.0.0` and MongoDB stores, plus a console host | 120 | `modules/blob-storing-database/` |
+| `modules/audit-logging` | C# | .NET; EF Core and MongoDB stores | 117 | `modules/audit-logging/src/` |
+| `modules/background-jobs` | C# | .NET; Hangfire `1.8.21`, Quartz `3.15.0`, TickerQ `10.2.0`, RabbitMQ.Client `7.1.2` demo hosts | 112 | `modules/background-jobs/app/`; `Directory.Packages.props` |
+| `modules/account` | C#, Razor | .NET; MVC pages, OpenIddict and IdentityServer variants | 202 | `modules/account/src/` |
+| `modules/virtual-file-explorer` | C#, Razor, JS | .NET; one MVC page plus a demo app with a `Directory.Packages.props` of its own | 85 | `modules/virtual-file-explorer/` |
+| `modules/client-simulation` | C#, Razor, SCSS | .NET; a simulation engine and a web host | 60 | `modules/client-simulation/` |
+| `modules/users` | C# | .NET; abstractions, domain, EF Core and MongoDB base repositories | 52 | `modules/users/src/` |
+| `npm/ng-packs` | TypeScript, HTML, SCSS | Angular `~22.1.0`, TypeScript `~6.0.0`, Nx `~22.7.5`, ng-packagr `~22.1.0`, ng-bootstrap `~21.0.0`, ngx-datatable `~25.1.0`, Jest `~30.4.2` and Vitest `^4.0.0`; licence `MIT` | 1,544 | `npm/ng-packs/package.json`; `npm/ng-packs/nx.json`; `npm/ng-packs/tsconfig.base.json` |
+| `npm/packs` | JavaScript, JSON | Node asset packs; each carries a `package.json` and an `abp.resourcemapping.js` mapping its files into the bundling system | 192 | `npm/packs/core/abp.resourcemapping.js`; `npm/packs/utils/package.json` |
+| `templates/` | C#, Razor, TypeScript, HTML, XAML | Seven families: layered `app/` (Angular plus aspnet-core with MVC, Blazor Server, Blazor WebApp, Blazor WASM, tiered variants, AuthServer and DbMigrator), `app-nolayers/`, `module/`, `console/`, `maui/`, `wpf/`; `templates/Directory.Packages.props` and `templates/NuGet.Config` pin the generated projects | 1,463 | `templates/app/`; `templates/app-nolayers/`; `templates/module/`; `templates/console/`; `templates/maui/`; `templates/wpf/`; `templates/Directory.Packages.props` |
+| `schemas/low-code` | JSON Schema | Draft-style JSON Schema, 50 descriptor files plus `manifest.json` declaring `"version": "10.8"` and a `publicBaseUrl` under `rel-10.8` | 51 | `schemas/low-code/manifest.json`; `schemas/low-code/definitions/` |
+| `docs/` | Markdown, JSON, images | The documentation site content and its navigation and parameter files; no site generator is in the repository | 5,437 | `docs/en/`; `docs/en/docs-nav.json`; `docs/en/docs-params.json`; `docs/docs-langs.json` |
+| `build/`, `deploy/`, `nupkg/` | PowerShell | PowerShell scripts: `build-all.ps1`, `test-all.ps1`, the eight numbered deploy steps, the NuGet pack and push scripts, plus the `plink.exe` and `nuget.exe` binaries | 23 | `build/build-all.ps1`; `build/test-all.ps1`; `deploy/`; `nupkg/` |
+| `.github/` | YAML, Python, C# | 13 workflows (build-and-test, angular, publish-release, codeql, labeler, docs-syntax, version updaters, stale, auto-merge-forward, image-compression, cancel-workflow, auto-add-seo, NuGet version detector), 7 issue templates, and eight scripts including a C# docs-syntax checker and Python version updaters | 33 | `.github/workflows/`; `.github/scripts/` |
+| `test/` | C#, JavaScript, SQL | Two benchmark harnesses: `AbpPerfTest` (.NET plus JMeter plans) and `AbpNet10vsNet11PerfTest` (two generated ABP solutions, k6 scenarios, a report folder) | 674 | `test/AbpPerfTest/`; `test/AbpNet10vsNet11PerfTest/`; `test/AbpNet10vsNet11PerfTest/k6/scenario.js` |
+| `tools/` | Go, C# | `github-changelog-generator` in Go (`go.mod`, cobra), `localization-key-synchronizer` in C# (.NET console), plus two prebuilt executables | 31 | `tools/github-changelog-generator/src/GithubChangelogGenerator/go.mod`; `tools/localization-key-synchronizer/src/LocalizationKeySynchronizer.csproj` |
+| `ai-rules/`, `.agents/`, `.claude/` | Markdown with YAML frontmatter | 19 `.mdc` rule files and 18 plus 19 `SKILL.md` mirrors; no build, consumed by AI coding tools and copied into generated solutions | 56 | `ai-rules/`; `.agents/skills/`; `.claude/skills/` |
+| `source-code/`, `studio/` | C#, ZIP | 18 `.csproj` plus 18 `.zip` of pre-packaged module source, in two identical trees; nothing in either tree builds those sources from the repository | 73 | `source-code/`; `studio/source-codes/` |
+| `apiSpec/` | Markdown | One file, `Microsoft_AspNetCore_Routing_AbpEndpointRouterOptions.md` — an API specification note, not code | 1 | `apiSpec/` |
+
+Two size facts decide where the next phases read. The framework is not one project: `framework/src` holds roughly 130 package directories and `modules/` holds 18 independent solutions that each build and version separately — a change to `Volo.Abp.Core` reaches every one of them at once, while a change inside `modules/cms-kit` reaches nothing else. And the largest verification surfaces are not product code: `modules/basic-theme/test/` holds two demo applications with 49 and 48 component pages, and `test/AbpNet10vsNet11PerfTest/` carries 383 files of generated benchmark solutions plus a report folder.
+
+## Persistent Data
+
+The delivery ships no single database. It ships a per-module store definition, in two families, and a set of framework-level stores that only exist inside a consuming application. What is in the repository is the schema definition and, for some modules, the migration history; the tables themselves are created when a generated application runs its migrator.
+
+```plantuml
+@startuml
+title Persistent stores of the delivered system — one schema per module, two provider families
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "Schema definitions in the delivery" {
+  component ["Identity family\nIdentityDbContext: Users, Roles, ClaimTypes,\nOrganizationUnits, SecurityLogs, LinkUsers,\nUserDelegations, Sessions"] as S_ID
+  component ["OpenIddict schema\napplications, authorizations, scopes, tokens"] as S_OIDC
+  component ["IdentityServer schema\nclients, api resources, api scopes,\nidentity resources, persisted grants,\ndevice flow codes"] as S_IDS
+  component ["Administration schemas\npermission grants and definitions,\nsettings, feature values, tenants"] as S_ADMIN
+  component ["Audit schema\nAuditLogs, entity changes,\nproperty changes, excel files"] as S_AUDIT
+  component ["Background-jobs schema\njob records"] as S_JOBS
+  component ["Blob-storing schema\ncontainers and blobs"] as S_BLOB
+  component ["CMS Kit schema\nblogs, posts, pages, menus, tags,\ncomments, ratings, reactions, media"] as S_CMS
+  component ["Blogging schema\nblogs, posts, comments, tags, users"] as S_BLOG
+  component ["Docs schema\nprojects, documents, pdf files"] as S_DOCS
+  component ["Framework-level stores\noutbox and inbox records,\ndistributed cache, BLOB containers"] as S_FW
+  component ["Scheduler schemas\nHangfire, Quartz, TickerQ tables"] as S_SCHED
+}
+
+package "Provider families" {
+  component ["EF Core\nDbContext + migrations per module"] as P_EF
+  component ["MongoDB\nAbpMongoDbContext per module\nno migrations"] as P_MONGO
+}
+
+package "A generated application's database" {
+  database "Relational: SQL Server,\nPostgreSQL, MySQL, Oracle, SQLite" as DB_REL
+  database "MongoDB database" as DB_MONGO
+}
+
+S_ID --> P_EF
+S_OIDC --> P_EF
+S_IDS --> P_EF
+S_ADMIN --> P_EF
+S_AUDIT --> P_EF
+S_JOBS --> P_EF
+S_BLOB --> P_EF
+S_CMS --> P_EF
+S_BLOG --> P_EF
+S_DOCS --> P_EF
+
+S_ID --> P_MONGO
+S_OIDC --> P_MONGO
+S_IDS --> P_MONGO
+S_ADMIN --> P_MONGO
+S_AUDIT --> P_MONGO
+S_JOBS --> P_MONGO
+S_BLOB --> P_MONGO
+S_CMS --> P_MONGO
+S_BLOG --> P_MONGO
+S_DOCS --> P_MONGO
+
+P_EF --> DB_REL : creates and migrates
+P_MONGO --> DB_MONGO : creates collections
+
+note right of S_FW
+  Outbox and inbox tables are added to any
+  module's own DbContext that opts in
+  (IHasEventOutbox / IHasEventInbox),
+  not to a schema of their own.
+end note
+
+note bottom of P_MONGO
+  MongoDB has no migration set in this
+  delivery: its collections and indexes are
+  declared in AbpMongoDbContext's model builder.
+end note
+
+@enduml
+```
+
+| Store | Kind | Data manager | Anchor |
+|---|---|---|---|
+| Identity schema — `AbpUsers`, `AbpRoles`, `AbpClaimTypes`, `AbpOrganizationUnits`, `AbpSecurityLogs`, `AbpLinkUsers`, `AbpUserDelegations`, `AbpSessions` and their join tables | Relational schema | EF Core — `IdentityDbContext` declares eight `DbSet`s (`Users`, `Roles`, `ClaimTypes`, `OrganizationUnits`, `SecurityLogs`, `LinkUsers`, `UserDelegations`, `Sessions`) and calls `builder.ConfigureIdentity()`, bound to the connection string `AbpIdentityDbProperties.ConnectionStringName` | `modules/identity/src/Volo.Abp.Identity.EntityFrameworkCore/Volo/Abp/Identity/EntityFrameworkCore/IdentityDbContext.cs:9-38`; `modules/identity/src/Volo.Abp.Identity.EntityFrameworkCore/Volo/Abp/Identity/EntityFrameworkCore/IdentityDbContextModelBuilderExtensions.cs` |
+| Identity collections | Structured document | MongoDB — `AbpIdentityMongoDbContext` plus twelve `Mongo*Repository` classes | `modules/identity/src/Volo.Abp.Identity.MongoDB/Volo/Abp/Identity/MongoDB/AbpIdentityMongoDbContext.cs`; `modules/identity/src/Volo.Abp.Identity.MongoDB/` |
+| OpenIddict schema — applications, authorizations, scopes, tokens | Relational schema | EF Core — `OpenIddictDbContext` with four repositories (`EfCoreOpenIddictApplicationRepository`, the authorization, scope and token counterparts) and a concurrency exception handler | `modules/openiddict/src/Volo.Abp.OpenIddict.EntityFrameworkCore/Volo/Abp/OpenIddict/EntityFrameworkCore/OpenIddictDbContext.cs`; `modules/openiddict/src/Volo.Abp.OpenIddict.EntityFrameworkCore/Volo/Abp/OpenIddict/EntityFrameworkCore/OpenIddictDbContextModelCreatingExtensions.cs` |
+| OpenIddict collections | Structured document | MongoDB — `OpenIddictMongoDbContext` with the same four repositories in their Mongo form | `modules/openiddict/src/Volo.Abp.OpenIddict.MongoDB/Volo/Abp/OpenIddict/MongoDB/OpenIddictMongoDbContext.cs` |
+| IdentityServer schema — clients, api resources, api scopes, identity resources, persisted grants, device flow codes | Relational schema | EF Core — `IdentityServerDbContext` with `ApiResourceRepository`, `ApiScopeRepository`, `ClientRepository`, `DeviceFlowCodesRepository`, `PersistentGrantRepository`, `IdentityResourceRepository` | `modules/identityserver/src/Volo.Abp.IdentityServer.EntityFrameworkCore/Volo/Abp/IdentityServer/EntityFrameworkCore/IdentityServerDbContext.cs`; `modules/identityserver/src/Volo.Abp.IdentityServer.EntityFrameworkCore/Volo/Abp/IdentityServer/EntityFrameworkCore/IdentityServerDbContextModelCreatingExtensions.cs` |
+| IdentityServer collections | Structured document | MongoDB — `AbpIdentityServerMongoDbContext` with six `Mongo*Repository` classes | `modules/identityserver/src/Volo.Abp.IdentityServer.MongoDB/Volo/Abp/IdentityServer/MongoDB/AbpIdentityServerMongoDbContext.cs` |
+| Permission-management schema — permission grants, permission definitions, group definitions, resource permission grants | Relational schema | EF Core — `PermissionManagementDbContext` with `EfCorePermissionGrantRepository`, `EfCorePermissionDefinitionRecordRepository`, `EfCorePermissionGroupDefinitionRecordRepository`, `EfCoreResourcePermissionGrantRepository` | `modules/permission-management/src/Volo.Abp.PermissionManagement.EntityFrameworkCore/Volo/Abp/PermissionManagement/EntityFrameworkCore/PermissionManagementDbContext.cs`; `modules/permission-management/src/Volo.Abp.PermissionManagement.EntityFrameworkCore/Volo/Abp/PermissionManagement/EntityFrameworkCore/AbpPermissionManagementDbContextModelBuilderExtensions.cs` |
+| Setting-management schema — `AbpSettings` and the setting-definition records | Relational schema | EF Core — `SettingManagementDbContext` with `EfCoreSettingRepository` and `EfCoreSettingDefinitionRecordRepository` | `modules/setting-management/src/Volo.Abp.SettingManagement.EntityFrameworkCore/Volo/Abp/SettingManagement/EntityFrameworkCore/SettingManagementDbContext.cs` |
+| Feature-management schema — feature values and feature-definition records | Relational schema | EF Core — `FeatureManagementDbContext` with `EfCoreFeatureValueRepository`, `EfCoreFeatureDefinitionRecordRepository`, `EfCoreFeatureGroupDefinitionRecordRepository` | `modules/feature-management/src/Volo.Abp.FeatureManagement.EntityFrameworkCore/Volo/Abp/FeatureManagement/EntityFrameworkCore/FeatureManagementDbContext.cs` |
+| Tenant-management schema — `AbpTenants` and tenant connection strings | Relational schema | EF Core — `TenantManagementDbContext` with `EfCoreTenantRepository` | `modules/tenant-management/src/Volo.Abp.TenantManagement.EntityFrameworkCore/Volo/Abp/TenantManagement/EntityFrameworkCore/TenantManagementDbContext.cs` |
+| Audit schema — `AbpAuditLogs`, `AbpAuditLogActions`, `AbpEntityChanges`, `AbpEntityPropertyChanges`, `AbpAuditLogExcelFiles` | Relational schema | EF Core — `AbpAuditLoggingDbContext` with `EfCoreAuditLogRepository` and `EfCoreAuditLogExcelFileRepository`; `AuditLog`, `AuditLogAction`, `EntityChange`, `EntityChangeWithUsername`, `EntityPropertyChange`, `AuditLogExcelFile` are the entity types | `modules/audit-logging/src/Volo.Abp.AuditLogging.EntityFrameworkCore/Volo/Abp/AuditLogging/EntityFrameworkCore/AbpAuditLoggingDbContext.cs`; `modules/audit-logging/src/Volo.Abp.AuditLogging.Domain/Volo/Abp/AuditLogging/AuditLog.cs` |
+| Audit collections | Structured document | MongoDB — `AuditLoggingMongoDbContext` with `MongoAuditLogRepository` and `MongoAuditLogExcelFileRepository` | `modules/audit-logging/src/Volo.Abp.AuditLogging.MongoDB/Volo/Abp/AuditLogging/MongoDB/AuditLoggingMongoDbContext.cs` |
+| Background-jobs schema — `AbpBackgroundJobs`, with a `CompletionTime` column added by a later migration | Relational schema | EF Core — `BackgroundJobsDbContext` with `EfCoreBackgroundJobRepository`; the demo migration set shows the columns (`20260320082618_Initial`, `20260701082002_Added_CompletionTime_To_BackgroundJobs`) | `modules/background-jobs/src/Volo.Abp.BackgroundJobs.EntityFrameworkCore/Volo/Abp/BackgroundJobs/EntityFrameworkCore/BackgroundJobsDbContext.cs`; `modules/background-jobs/app/Volo.Abp.BackgroundJobs.DemoApp/Migrations/` |
+| Background-job collections | Structured document | MongoDB — `BackgroundJobsMongoDbContext` with `MongoBackgroundJobRepository` | `modules/background-jobs/src/Volo.Abp.BackgroundJobs.MongoDB/Volo/Abp/BackgroundJobs/MongoDB/BackgroundJobsMongoDbContext.cs` |
+| Blob-storing schema — blob containers and blobs as rows | Relational schema | EF Core — `BlobStoringDbContext` with `EfCoreDatabaseBlobContainerRepository` and `EfCoreDatabaseBlobRepository`; a console host carries its own migration set (`20201013055337_Initial`) | `modules/blob-storing-database/src/Volo.Abp.BlobStoring.Database.EntityFrameworkCore/Volo/Abp/BlobStoring/Database/EntityFrameworkCore/BlobStoringDbContext.cs`; `modules/blob-storing-database/host/` |
+| CMS Kit schema — blogs, blog posts, pages, menus, tags, entity tags, comments, ratings, reactions, marked items, media descriptors, global resources | Relational schema | EF Core — `CmsKitDbContext` with twelve `EfCore*Repository` classes | `modules/cms-kit/src/Volo.CmsKit.EntityFrameworkCore/Volo/Abp/CmsKit/EntityFrameworkCore/CmsKitDbContext.cs`; `modules/cms-kit/src/Volo.CmsKit.EntityFrameworkCore/Volo/Abp/CmsKit/EntityFrameworkCore/CmsKitDbContextModelCreatingExtensions.cs` |
+| CMS Kit collections | Structured document | MongoDB — `CmsKitMongoDbContext` with the same twelve repositories in Mongo form | `modules/cms-kit/src/Volo.CmsKit.MongoDB/Volo/Abp/CmsKit/MongoDB/CmsKitMongoDbContext.cs` |
+| Blogging schema — blogs, posts, comments, tags, blog users | Relational schema | EF Core — `BloggingDbContext` with `EfCoreBlogRepository`, `EfCorePostRepository`, `EfCoreCommentRepository`, `EfCoreTagRepository`, `EfCoreBlogUserRepository`; the test app carries 25 migrations from `20180621080811_Added_Blog_And_Post` to `20240404113615_SyncMigrations`, the longest migration record in the delivery | `modules/blogging/src/Volo.Blogging.EntityFrameworkCore/Volo/Abp/Blogging/EntityFrameworkCore/BloggingDbContext.cs`; `modules/blogging/app/Volo.BloggingTestApp.EntityFrameworkCore/Migrations/` |
+| Docs schema — projects, documents, project PDF files | Relational schema | EF Core — `DocsDbContext` with `EFCoreDocumentRepository` and `EfCoreProjectRepository`; the web app carries a migration set (`20250411070040_initial` to `20260227074745_ABP10_2`) | `modules/docs/src/Volo.Docs.EntityFrameworkCore/Volo/Docs/EntityFrameworkCore/DocsDbContext.cs`; `modules/docs/app/VoloDocs.EntityFrameworkCore/Migrations/` |
+| Docs collections | Structured document | MongoDB — `DocsMongoDbContext` with `MongoDocumentRepository` and `MongoProjectRepository` | `modules/docs/src/Volo.Docs.MongoDB/Volo/Docs/MongoDB/DocsMongoDbContext.cs` |
+| Framework outbox and inbox records — `IncomingEventRecord`, `OutgoingEventRecord` | Relational schema | EF Core — added to any module's own `DbContext` that declares `IHasEventOutbox` or `IHasEventInbox`, through `EventOutboxDbContextModelBuilderExtensions` and `EventInboxDbContextModelBuilderExtensions` | `framework/src/Volo.Abp.EntityFrameworkCore/Volo/Abp/EntityFrameworkCore/DistributedEvents/EventOutboxDbContextModelBuilderExtensions.cs`; `framework/src/Volo.Abp.EntityFrameworkCore/Volo/Abp/EntityFrameworkCore/DistributedEvents/OutgoingEventRecord.cs`; `framework/src/Volo.Abp.MongoDB/Volo/Abp/MongoDB/DistributedEvents/MongoDbOutboxConfigExtensions.cs` |
+| Scheduler state — Hangfire tables, Quartz `QRTZ_*` tables, TickerQ tables | Relational schema | The scheduler's own store, configured through `AbpHangfireOptions`, `AbpQuartzOptions` and the TickerQ entity-framework integration; the repository supplies the wiring, not the schema | `framework/src/Volo.Abp.HangFire/Volo/Abp/Hangfire/AbpHangfireOptions.cs`; `framework/src/Volo.Abp.Quartz/Volo/Abp/Quartz/AbpQuartzOptions.cs`; `Directory.Packages.props` (`TickerQ.EntityFrameworkCore 10.2.0`) |
+| Distributed cache entries | Structured document | Redis, Memory or Hybrid — one cache-item type per consumer (`PersonCacheItem`, `FeatureValueCacheItem`, `SettingCacheItem`, `PermissionGrantCacheItem`, `TenantConfigurationCacheItem`, `PostCacheItem`, `PageCacheItem`, `BlogFeatureCacheItem`) | `framework/src/Volo.Abp.Caching/Volo/Abp/Caching/DistributedCache.cs`; `modules/feature-management/src/Volo.Abp.FeatureManagement.Domain/Volo/Abp/FeatureManagement/FeatureValueCacheItem.cs`; `modules/cms-kit/src/Volo.CmsKit.Domain.Shared/Volo/Abp/CmsKit/Pages/PageCacheItem.cs` |
+| Tenant connection-string overrides | Relational schema | EF Core — `TenantConnectionString` rows inside the tenant schema, resolved at runtime by `MultiTenantConnectionStringResolver` | `modules/tenant-management/src/Volo.Abp.TenantManagement.Domain/Volo/Abp/TenantManagement/TenantConnectionString.cs`; `framework/src/Volo.Abp.MultiTenancy/Volo/Abp/MultiTenancy/MultiTenantConnectionStringResolver.cs` |
+| Generated-solution databases | Relational schema and structured document | The templates: each generated solution gets its own `DbContext` (or Mongo context) plus an initial migration, and a DbMigrator that applies it | `templates/app/aspnet-core/src/MyCompanyName.MyProjectName.EntityFrameworkCore/Migrations/20260220031648_Initial.cs`; `templates/app/aspnet-core/src/MyCompanyName.MyProjectName.DbMigrator/`; `templates/module/aspnet-core/src/MyCompanyName.MyProjectName.EntityFrameworkCore/` |
+| Benchmark databases | Relational schema | EF Core — two throwaway solutions with one `BookDbContext` each, created to measure ABP against plain ASP.NET Core | `test/AbpPerfTest/AbpPerfTest.WithAbp/EntityFramework/BookDbContext.cs`; `test/AbpPerfTest/AbpPerfTest.WithoutAbp/EntityFramework/BookDbContext.cs` |
+
+Three facts about this data decide how Excavation reads it. First, the module schemas are independent: each module owns its `DbContext`, its connection-string name and, where it has one, its migration set, so a generated application composes as many databases as it has modules with separate connection strings. Second, MongoDB has no migration concept in this delivery — the collections and their indexes are declared in the `AbpMongoDbContext` model builder, so the Mongo and EF Core paths are not equally versioned. Third, the table names are written down in exactly one document, `docs/en/modules/database-tables.md`, and that document also describes Pro-module tables (`Saas*`, `Pay*`, `Frm*`, `Gdpr*`, `Fm*`, `Chat*`, `AbpLanguages`) whose definitions are not in this delivery — it is the only record of tables this repository does not carry.
+
 ## Documentation
+
 The delivery carries 5,436 files under `docs/`, of which 5,433 are the English documentation site in `docs/en/`. Two documents govern how a change reaches it — `.iari/README.md` for the owner's own brief and `docs/CONTRIBUTING.md` for this project's contract — and everything else is evidence about the existing system, read but not edited.
 
 Three facts decide how the rest of the documentation is read. The owner's brief is one sentence of 47 bytes naming the maintainer and the subsystem he maintains; it states no goal, scope, go-live criterion or exclusion. The site documents a product, not a delivery: `docs/en/modules/` describes 18 free modules and 17 Pro modules, while `modules/` holds the 18 free ones, so a page can describe code that is not in this repository. And the site carries its own editorial residue — a `_deleted/` folder of 14 retired pages, a redirect stub, and two files of working notes under `docs/en/studio/`.
@@ -306,7 +525,7 @@ end note
 | `docs/en/contribution/index.md` | How the owner asks a contributor to work: discuss on a GitHub issue first, build once with `build/build-all.ps1 -f`, change with its tests, `abp translate -c <culture>` then `-a` for localization, pull request last. | Current | `docs/en/contribution/index.md`; `build/build-all.ps1` |
 | `docs/en/contribution/angular-ui.md` | The only place the local run procedure is written down: SQL Server and Redis containers, the `DbMigrator`, `abp install-libs`, then the Nx `dev-app` under `npm/ng-packs/apps/dev-app` with local references to `npm/ng-packs/packages`. Every path it names exists in the tree. | Current | `docs/en/contribution/angular-ui.md`; `npm/ng-packs/apps/dev-app/`; `templates/app/aspnet-core/src/` |
 | `npm/ng-packs/CONTRIBUTING.md` | The commit-message format for the Angular workspace: header `type(scope): subject`, the ten types, the 100-character limit, `BREAKING CHANGE:`. Its scope list names eight packages — `core`, `theme-shared`, `theme-basic`, `identity`, `tenant-management`, `feature-management`, `permission-management`, `setting-management` — while `npm/ng-packs/packages/` now holds sixteen, among them `account`, `account-core`, `cms-kit`, `components`, `oauth`, `schematics` and `generators`. | Outdated | `npm/ng-packs/CONTRIBUTING.md`; `npm/ng-packs/packages/` |
-| `ai-rules/README.md` with `ai-rules/**/*.mdc` (19 files) | The ABP-specific rules copied into a generated solution: `common/` (9 — core, DDD patterns, application layer, authorization, multi-tenancy, infrastructure, dependency rules, development flow, CLI commands), `ui/` (3), `data/` (2), `testing/` (1), `template-specific/` (3), each with the `description`/`globs`/`alwaysApply` frontmatter. Eighteen of the same rule names appear a second and third time as `.agents/skills/*/SKILL.md` and `.claude/skills/*/SKILL.md`. | Current | `ai-rules/`; `.agents/skills/`; `.claude/skills/` |
+| `ai-rules/README.md` with `ai-rules/**/*.mdc` (19 files) | The ABP-specific rules copied into a generated solution: `common/` (9 — core, DDD patterns, application layer, authorization, multiple-tenancy, infrastructure, dependency rules, development flow, CLI commands), `ui/` (3), `data/` (2), `testing/` (1), `template-specific/` (3), each with the `description`/`globs`/`alwaysApply` frontmatter. Eighteen of the same rule names appear a second and third time as `.agents/skills/*/SKILL.md` and `.claude/skills/*/SKILL.md`. | Current | `ai-rules/`; `.agents/skills/`; `.claude/skills/` |
 | `docs/en/index.md` | Landing page of the documentation site: the UI options (React, MVC/Razor Pages, Blazor, Angular, React Native, MAUI), the database providers, the four architectural pillars, the cross-cutting concerns, the three tools, the templates, the modules, the books. | Current | `docs/en/index.md` |
 | `docs/en/docs-params.json` and `docs/docs-langs.json` | The parameter sets the documentation site substitutes into a page: `UI` (6 values, now including `BlazorWebApp` and `MAUIBlazor`), `BlazorUI` (Blazorise, MudBlazor, dependent on `UI`), `DB` (EF, Mongo), `Tiered`, `Architecture` (Monolith, Tiered, Microservice); and the single site language, `en`. The `UI` values match the template families delivered under `templates/`. | Current | `docs/en/docs-params.json`; `docs/docs-langs.json`; `templates/app/`, `templates/app-nolayers/`, `templates/module/` |
 | `docs/en/framework/` (443 files) | The reference for the framework itself: `architecture/` (36 — DDD, modularity and module extension, multi-tenancy, microservices, best practices), `fundamentals/` (19 — DI, options, configuration, caching, authorization, exception handling, localization, logging, validation), `infrastructure/` (71 — event bus, background jobs and workers, audit logging, BLOB storing, settings, features, distributed locking, text templating, AI), `data/` (13 — EF Core and its providers, MongoDB, Dapper, MemoryDb), `api-development/` (11), `ui/` (291 — Angular 174, MVC 65, Blazor 32, React 10, React Native 6, MAUI 1), `dapr/`, `real-time/signalr.md`. | Current | `docs/en/framework/` |
@@ -339,9 +558,25 @@ end note
 | `docs/en/Community-Articles/` (2,074 files) | Third-party articles and walkthroughs, 2018 to 2026. Evidence of how the system is used and where its users get stuck; never authoritative about what the system does. | Outdated | `docs/en/Community-Articles/` |
 | `docs/en/images/` (893 files) | The shared screenshot set the pages reference (`abp-overall-diagram.png`, and the account, identity, SaaS, CMS Kit and payment screen sets). | Current | `docs/en/images/` |
 
+## History
+
+Not yet recorded — written by the History stage that follows, from the commits it reads per area.
+
+## Anomalies
+
+Not yet recorded — written by the Anomalies stage that follows, each with its evidence, likelihood and impact.
+
+## Priorities
+
+Not yet recorded — written by the Priorities stage that follows, ordered by what the owner declared and where the code concentrates.
+
+## Coverage
+
+Not yet recorded — written by the Coverage stage that follows, naming every top-level area as read, sampled or unread.
+
 ## Traceability
 
-No `AN-NNN` anomaly is declared yet: the entry points here carry no anomaly of their own until the Anomalies stage decides which of them one sits on. This table is completed when those rows exist.
+No `AN-NNN` anomaly is declared yet, so no anomaly row exists to trace. The `EP-NNN` rows above trace from nothing: they were recovered from the code, not derived from a declared requirement, and their anchor is their source. Rows for `AN-NNN` are added by the Anomalies stage.
 
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
