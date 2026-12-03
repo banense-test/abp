@@ -733,8 +733,61 @@ Read means the file was opened and its body is the basis of what the artifact sa
 | `docs/artifacts/` — this process's own artifacts | 2 | Read — `discovery/system-inventory.md` and `environment/development-case.md` are this process's output, not the existing system | — |
 
 ## Traceability
-
-No `AN-NNN` anomaly is declared yet, so no anomaly row exists to trace. The `EP-NNN` rows above trace from nothing: they were recovered from the code, not derived from a declared requirement, and their anchor is their source. Rows for `AN-NNN` are added by the Anomalies stage.
+Every element below was recovered from the code, not derived from a declared requirement: the `EP-NNN` rows come from the entry points the repository exposes, the `AN-NNN` rows from what the tree and the commit record show. Their `Traces From` is therefore empty, and the anchor written beside each in Perimeter and Anomalies is its source. The `Traces To` column carries the one technical dependency worth registering: an anomaly that sits on an entry point depends on it, and `model_add_trace` is called in the row's direction `AN-NNN -> EP-NNN`.
 
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
+| EP-001 | — | — | — |
+| EP-002 | — | — | — |
+| EP-003 | — | — | — |
+| EP-004 | — | — | — |
+| EP-005 | — | — | — |
+| EP-006 | — | — | — |
+| EP-007 | — | — | — |
+| EP-008 | — | — | — |
+| EP-009 | — | — | — |
+| EP-010 | — | — | — |
+| EP-011 | — | — | — |
+| EP-012 | — | — | — |
+| EP-013 | — | — | — |
+| EP-014 | — | — | — |
+| EP-015 | — | — | — |
+| EP-016 | — | — | — |
+| EP-017 | — | — | — |
+| EP-018 | — | — | — |
+| EP-019 | — | — | — |
+| EP-020 | — | — | — |
+| EP-021 | — | — | — |
+| EP-022 | — | — | — |
+| EP-023 | — | — | — |
+| EP-024 | — | — | — |
+| EP-025 | — | — | — |
+| EP-026 | — | — | — |
+| EP-027 | — | — | — |
+| EP-028 | — | — | — |
+| EP-029 | — | — | — |
+| EP-030 | — | — | — |
+| EP-031 | — | — | — |
+| EP-032 | — | — | — |
+| EP-033 | — | — | — |
+| EP-034 | — | — | — |
+| EP-035 | — | — | — |
+| EP-036 | — | — | — |
+| AN-001 | — | DependsOn | EP-006 |
+| AN-002 | — | DependsOn | EP-025, EP-027 |
+| AN-003 | — | — | — |
+| AN-004 | — | — | — |
+| AN-005 | — | DependsOn | EP-011, EP-012 |
+| AN-006 | — | DependsOn | EP-011, EP-014 |
+| AN-007 | — | — | — |
+| AN-008 | — | DependsOn | EP-004 |
+| AN-009 | — | DependsOn | EP-017 |
+| AN-010 | — | — | — |
+| AN-011 | — | — | — |
+| AN-012 | — | — | — |
+| AN-013 | — | — | — |
+| AN-014 | — | — | — |
+| AN-015 | — | — | — |
+| AN-016 | — | — | — |
+| AN-017 | — | — | — |
+
