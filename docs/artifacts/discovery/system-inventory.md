@@ -1,6 +1,6 @@
 ## Document Control
 Phase: Survey
-Status: Draft — all sections produced and written for this iteration; produced for the end-of-Survey milestone review, not yet approved. Four measurement tools were unavailable (recorded in Coverage): no `EP-NNN` is registered in the trace graph, and their anchors are the paths and lines written in Perimeter
+Status: Draft — all sections produced and written for this iteration; produced for the end-of-Survey milestone review, not yet approved. Four measurement tools were unavailable across both stages of this iteration (recorded in Coverage): no `EP-NNN` and no `AN-NNN` is registered in the trace graph, and their anchors are the paths and lines written in Perimeter and Anomalies
 Milestone Target: end-of-Survey (SBC) — not yet achieved
 Owner: Software Archaeologist
 Iteration: 1 (Cycle 1)
