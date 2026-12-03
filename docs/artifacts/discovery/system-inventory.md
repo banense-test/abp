@@ -1,11 +1,15 @@
+## Document Control
+
 Phase: Survey
-Status: Draft — the Documentation section is written this iteration; Perimeter, Technology and Size, Persistent Data, History, Anomalies, Priorities and Coverage are written by the stages that follow
+Status: Draft — Documentation is written this iteration; Perimeter, Technology and Size, Persistent Data, History, Anomalies, Priorities and Coverage are written by the stages that follow
 Milestone Target: end-of-Survey (SBC) — not yet achieved
+Owner: Software Archaeologist
 
 ## Documentation
+
 The delivery carries 5,436 files under `docs/`, of which 5,433 are the English documentation site in `docs/en/`. Two documents govern how a change reaches it — `.iari/README.md` for the owner's own brief and `docs/CONTRIBUTING.md` for this project's contract — and everything else is evidence about the existing system, read but not edited.
 
-Three facts decide how the rest of the documentation is read. The owner's brief is one sentence of 47 bytes naming the maintainer and the subsystem he maintains; it states no goal, scope, go-live criterion or exclusion. The site documents a product, not a delivery: `docs/en/modules/` describes 18 free modules and 17 Pro modules, while `modules/` holds the 18 free ones, so a page can describe code that is not in this repository. And the site ships its own editorial residue — a `_deleted/` folder of 14 retired pages, a redirect stub, and two files of working notes under `docs/en/studio/`.
+Three facts decide how the rest of the documentation is read. The owner's brief is one sentence of 47 bytes naming the maintainer and the subsystem he maintains; it states no goal, scope, go-live criterion or exclusion. The site documents a product, not a delivery: `docs/en/modules/` describes 18 free modules and 17 Pro modules, while `modules/` holds the 18 free ones, so a page can describe code that is not in this repository. And the site carries its own editorial residue — a `_deleted/` folder of 14 retired pages, a redirect stub, and two files of working notes under `docs/en/studio/`.
 
 ```plantuml
 @startuml
@@ -32,7 +36,7 @@ package "Per-project and per-package prose" {
   component ["README.md, NuGet.md, LICENSE.md,\nSECURITY.md, CODE_OF_CONDUCT.md"] as D_ROOT
   component ["modules/README.md, per-module\nREADME.md and NuGet.md"] as D_MODULES
   component ["npm/ng-packs/README.md,\nguides/*, CONTRIBUTING.md"] as D_NPM
-  component ["ai-rules/*.mdc 19,\n.agents/skills 18, .claude/skills 18"] as D_AI
+  component ["ai-rules/*.mdc 19 plus the same\n18 rule names under .agents/ and .claude/"] as D_AI
 }
 
 package "Code the documentation describes" {
@@ -109,3 +113,9 @@ end note
 | `docs/en/Community-Articles/` (2,074 files) | Third-party articles and walkthroughs, 2018 to 2026. Evidence of how the system is used and where its users get stuck; never authoritative about what the system does. | Outdated | `docs/en/Community-Articles/` |
 | `docs/en/images/` (893 files) | The shared screenshot set the pages reference (`abp-overall-diagram.png`, and the account, identity, SaaS, CMS Kit and payment screen sets). | Current | `docs/en/images/` |
 
+## Traceability
+
+No `EP-NNN` entry point and no `AN-NNN` anomaly is declared yet: the entry points are written by the Perimeter stage and the anomalies by the Anomalies stage. This table carries their rows once those sections exist.
+
+| Element | Traces From | Link Type | Traces To |
+|---|---|---|---|
