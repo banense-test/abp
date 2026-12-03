@@ -559,8 +559,68 @@ end note
 | `docs/en/images/` (893 files) | The shared screenshot set the pages reference (`abp-overall-diagram.png`, and the account, identity, SaaS, CMS Kit and payment screen sets). | Current | `docs/en/images/` |
 
 ## History
+The repository is in a release-hardening window, and the commit record says so in its own words. Between 2026-11-17 and 2026-12-02, `framework/src` took 50 commits and `modules/` took 50 between 2026-11-19 and 2026-12-02; nearly all of them are fixes, and the ones that are not are the Agent Tools feature and version bumps. The single most repeated subject across both trees is a security review: `2e23fc4` "Fix security issues found in a framework and module review (#26514)" (2026-11-30), followed by a sequence of narrower follow-ups on the same themes — authorization on inherited service methods (`543614a`, `f4d0d77`), audit attributes on inherited methods (`e6b7c4d`, `03c4e09`), tenant and soft-delete filters on derived entities (`bd8b11f`), request-culture validation (`e64b8b1`), and a dozen OpenIddict cache-consistency fixes (`036cfe9`, `8af28e8`, `e87fd88`, `b3bcc8f`, `0d3c013`, `d1f0575`, `1be9e9c`, `47fba8e`). A long-lived system that spends two weeks on cache-coherence and inheritance-semantics defects is telling you where its complexity actually lives.
 
-Not yet recorded — written by the History stage that follows, from the commits it reads per area.
+```plantuml
+@startuml
+title Commit activity by area, and what the subjects say was being changed
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "Reading window 2026-11-17 .. 2026-12-02" {
+
+  component "framework/src\n50 commits over 16 days" as A as "framework/src\n50 commits / 16 days\nUnstable" {
+  }
+  component "modules/\n50 commits over 14 days" as B as "modules/\n50 commits / 14 days\nUnstable" {
+  }
+  component "docs/en\n40 commits over 9 days" as C as "docs/en\n40 commits / 9 days\nFollows code\nclosely" {
+  }
+  component "npm/ng-packs/packages\n50 commits over 5 months" as D as "npm/ng-packs/packages\n50 commits / 5 months\nSteadier, cadence-driven" {
+  }
+  component "templates/\n12 commits over 2 months" as E as "templates/\n12 commits / 2 months\nVersion-bump driven" {
+  }
+}
+
+package "What the subjects are about" {
+  component "Security hardening\n#26514 and 20+ follow-ups:\nauthorization inheritance, audit\ninheritance, culture validation,\nOpenIddict cache consistency,\nCMS Kit sorting and XSS" as T1
+  component "One new feature\nAgent Tools, PR #26564\n(4c73cf0, 4c9fce6, 94...)" as T2
+  component "Version bumps and release\nUpdate_NPM_Packages repeated\n.NET 11 RC 3 → 11.0.0\nAngular 22, ngx-datatable" as T3
+  component "OpenIddict / Identity\nstability fixes\nconcurrency stamp, entity cache,\ntoken revoke, shared users" as T4
+  component "Migration-guide updates\nwritten alongside the fixes\n(11.0 guide, security notes)" as T5
+}
+
+A --> T1
+B --> T1
+B --> T4
+A --> T2
+B --> T2
+A --> T3
+D --> T3
+E --> T3
+C --> T1
+C --> T5
+
+note bottom of A
+  The framework and the modules move
+  together: nearly every security fix
+  lands in both trees in the same PR.
+end note
+
+@enduml
+```
+
+| Area | Commits read and period | What was removed or reworked | Reading | Commits |
+|---|---|---|---|---|
+| `framework/src` | 50 commits, 2026-11-17 to 2026-12-02 (16 days; older history exists beyond them) | Authorization and audit semantics on inherited service methods (reworked twice: `e6b7c4d` then `03c4e09`; `f4d0d77` then `543614a`); tenant and soft-delete filters extended to derived entities (`bd8b11f`); async interception gained `ValueTask` support (`3f5f367`) and async-enumerable interception arrived whole (`b8d92be`, `2ed4572`); the jQuery-migrate dependency was dropped and select2 upgraded to 4.2.0, with an RTL workaround removed then a direction lookup restored (`4bd8c9d`, `fe517a4`, `c97cf30`); `MvcCachedApplicationConfigurationClient` stopped caching another user's configuration (`8c6e3a1`); client credentials now need an explicit opt-in (`fc74e92`); `install-libs` was reworked across five commits (`15f9fc0`, `060ac1e`, `bfc3873`, `788a12e`) | Unstable | `2e23fc4`, `543614a`, `03c4e09`, `f4d0d77`, `e6b7c4d`, `bd8b11f`, `3f5f367`, `b8d92be`, `2ed4572`, `fc74e92`, `8c6e3a1`, `4c73cf0`, `4c9fce6`, `bcae0b4`, `fe517a4`, `c97cf30`, `e64b8b1`, `789c03a`, `0535468` |
+| `modules/` | 50 commits, 2026-11-19 to 2026-12-02 (14 days; older history exists beyond them) | The OpenIddict module was reworked repeatedly on one theme — cache coherence with the database: tokens removed from the entity cache on revoke and delete, no cache reads inside transactions, no cache write on `FindAsync`, a concurrency-stamp check added to the token and authorization stores, bulk Mongo revoke made transactional (`036cfe9`, `47fba8e`, `8af28e8`, `e87fd88`, `b3bcc8f`, `0d3c013`, `d1f0575`, `1be9e9c`); CMS Kit took nine consecutive fixes for sorting allow-lists, XSS in comment tooltips, regex backtracking in content widgets, cache invalidation after the unit of work, and hidden unauthorized menu items (`0c3cbe4`, `9792cf8`, `5edfbab`, `5092e24`, `d29f6bb`, `e8aef94`, `1248c22`, `404aeae`, `0948902`); Blogging stopped rendering unsanitized post HTML and hid unpublished posts (`55fcab1`, `f319a0c`); Docs changed PDF generation from GET to POST and cached languages per version (`ac87993`, `adb6c57`, `d5ca8af`); shared-user sign-in was fixed after password login (`bae033d`); the email fields are now restored when a change-email fails (`7116a6c`) | Unstable | `036cfe9`, `47fba8e`, `8af28e8`, `e87fd88`, `d1f0575`, `1be9e9c`, `b6457cc`, `bae033d`, `7116a6c`, `0c3cbe4`, `9792cf8`, `5edfbab`, `5092e24`, `d29f6bb`, `e8aef94`, `1248c22`, `404aeae`, `55fcab1`, `f319a0c`, `ac87993`, `adb6c57`, `d5ca8af`, `214fa11` |
+| `docs/en` | 40 commits, 2026-11-24 to 2026-12-03 (9 days; older history exists beyond them) | Nothing removed that the reader can see; the tree is all addition and correction. The pattern is that documentation moves *with* the code in the same session: `24f4e61` "Document security constraints and update the 11.0 migration guide" lands beside `e5c1cd7` and `750c3a2`; `03bda67` documents a unit-of-work cache-key change the same day the framework changed it; `ed4ecba` adds Agent Tools documentation the day the feature merged; `5bb22f3` and `25416fe` are automated package-version ledger updates. Two commits are this process's own (`f8855e3`, `46f25ff`) and are not the system's history | Stable, but continuously corrected — the currency defects recorded in Documentation are stale *content*, not stale *editing* | `24f4e61`, `03bda67`, `d7296a8`, `ed4ecba`, `43f7a1f`, `6ea3c5f`, `5bb22f3`, `25416fe`, `bcae0b4`, `826b964`, `cd4a2ff` |
+| `npm/ng-packs/packages` | 50 commits, 2026-07-24 to 2026-12-02 (over five months; older history exists beyond them) | The Angular workspace moved on a slower, release-driven cadence: `efb5579` upgrades the UI dependencies to Angular 22 and adjusts the `ngx-datatable` usage, and the same commit's `ngx-datatable` work is still being corrected at `6d81960` and `677eb6d`; `ng.oauth` was reworked across four commits into memory-token storage with a multi-tab sign-out fix (`d87f15e`, `e71fc63`, `d9c17cd`, `47ba87c`); proxy generation gained an API-version parameter (`f077249`, `60aac57`) and package-scoped DTO imports (`993fbb6`); the schematics gained a `serviceType` option on `proxy-remove` (`cc1c5bf`); `Update_NPM_Packages` recurs as the single most frequent subject — roughly one commit in four | Consolidating | `efb5579`, `6d81960`, `677eb6d`, `d87f15e`, `e71fc63`, `d9c17cd`, `47ba87c`, `f077249`, `60aac57`, `993fbb6`, `cc1c5bf`, `716ed80`, `d91ba48`, `6e433f4`, `909d615` |
+| `templates/` | 12 commits, 2026-10-06 to 2026-12-02 (two months; older history exists beyond them) | The .NET 11 upgrade walked through RC 2, RC 3 and the 11.0.0 release in three steps (`8e094e8`, `89e91fe`, `ba92c3e`), with `0f62f2a` closing the gaps the upgrade left; the remaining commits are `Update_NPM_Packages` (`eaf1e43`, `d149499`, `45abbcd`, `d76fb66`, `3471a09`, `c68e856`) | Stable outside release bumps | `8e094e8`, `89e91fe`, `ba92c3e`, `0f62f2a`, `eaf1e43`, `d149499`, `45abbcd`, `d76fb66`, `3471a09`, `c68e856` |
+| `build/`, `.github/`, `deploy/` | Read from the whole-repository commit list only (20 commits, 2026-12-02 to 2026-12-03) — no path-scoped commit list was taken for these folders | Not read: the whole-repository window covers two days, which is too short to read these folders by. `auto-merge-forward` merges dominate the two days | Not read — no reading recorded, because the window is too short to read stability from | `39d73b1`, `b42f98c`, `e31c3a6`, `e8c2610`, `33cac91` (merge-forward, whole-repository list) |
+| `tools/`, `test/`, `schemas/`, `source-code/`, `ai-rules/` | Not read — no path-scoped commit list was taken in this iteration's budget | Not read | Not read — History is not known for these, and is not guessed | — |
+
+One thing the history changes about the reading. The two weeks read here are not a normal period: they are the hardening of a release branch, and `auto-merge-forward` commits — merging `rel-11.0` down into `dev`, or `rel-10.7` up into `rel-11.0` — account for a large share of the merge rows in every window. A reading of "unstable" taken from these 50 commits is a reading of a release being stabilised, not of a system in trouble; the areas that carry the same fixes release after release are the ones to watch in Excavation, and the OpenIddict cache is the clearest example, with eight commits on one theme in nine days.
 
 ## Anomalies
 
