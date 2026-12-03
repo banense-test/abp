@@ -2,6 +2,62 @@
 
 For how a change is requested, labelled and reviewed in this repository, this file holds over any other guide in it.
 
+```plantuml
+@startuml
+title How a change moves through this repository, per docs/CONTRIBUTING.md
+
+|Any contributing role|
+start
+:Open an issue stating what should change and why;
+:Declare a severity label by consequence;
+
+|Change Control Manager|
+:Apply the change-request label and the logged state;
+:Assign priority by urgency, and nature;
+if (architectural impact?) then (yes)
+  :Park it for the Software Architect;
+  |Software Architect|
+  :Concurs or rejects;
+  |Change Control Manager|
+else (no)
+endif
+if (approved?) then (yes)
+  :Approve, and name the executing role in an assigned label;
+  |Implementer|
+  :Work on a branch named as docs/BRANCHING_STRATEGY.md states;
+  :Change the code, its test, and the artifact it belongs to, in one change;
+  :Hand off for review;
+  |Code Reviewer|
+  :Check trace, conventions, tests, scope, the record, and state-not-opinion;
+  if (all six checks pass?) then (yes)
+    |Integrator|
+    :Merge to the integration line;
+    |Change Control Manager|
+    :Close the change request as complete;
+  else (no)
+    |Implementer|
+    :Correct and hand off again;
+  endif
+else (no)
+  |Change Control Manager|
+  :Close it rejected, or defer it to the next iteration or release;
+endif
+
+|Process Engineer|
+:Record a broken process invariant as a process-defect change request;
+stop
+
+legend right
+  Two axes never derived from each other:
+  severity states the consequence,
+  priority states the urgency.
+  A convention the change cannot follow
+  is a change request against the owning file,
+  never an argument in the review.
+endlegend
+@enduml
+```
+
 ### 1. Requesting and labelling a change
 
 Every change in this repository starts as a change request: an issue that states what should change and why, and that carries the labels below. A change is not started, reviewed or merged before it is a labelled issue. The role that executes an approved change request is named by its `assigned:<role-kebab>` label; if no such label is on the issue, no role is authorised to execute it.
@@ -63,6 +119,8 @@ A change request carries, as independent axes, a `severity:*` label declared by 
 | "If you have a feature idea for the framework or modules, [create an issue](https://github.com/abpframework/abp/issues/new) on Github or attend to an existing discussion." | `docs/en/contribution/index.md` |
 | "The contribution guide is available at [contribution guide](docs/en/contribution/index.md)." | `CONTRIBUTING.md` |
 | "This guide is aims to help anyone wants to contribute to the project." — and its scope: articles to abp.io/community, code contribution, resource localization, bug reports | `docs/en/contribution/index.md` |
+| "Before sending a pull request for Angular UI changes, please also read the main [Contribution Guide](index.md)." | `docs/en/contribution/angular-ui.md` |
+| "Commit your changes and open a pull request on GitHub, referencing the related issue." | `docs/en/contribution/angular-ui.md` |
 
 ### 2. Where the branching and deployment rules are
 
@@ -73,6 +131,8 @@ This file does not state the branching or the deployment rules, because each is 
 - Per-iteration and per-release scope: the Iteration Plan and the Release Notes, owned by the Project Manager and the Deployment Manager.
 
 The repository already carries the machinery these documents govern, and each piece has one owning role: the CI pipelines in `.github/workflows/` and the build and test scripts in `build/` belong to the Integrator; `deploy/` and the npm publishing scripts in `npm/` belong to the Deployment Manager. Whoever changes one of those files changes it as a change request against the role that owns it.
+
+Running the system locally is not a rule this file states either: the owner states the workspace setup — the containers the sample backend needs, the DbMigrator, `abp install-libs`, the Angular `dev-app` and its local package references — in `docs/en/contribution/angular-ui.md`. That guide is read as evidence of how the workspace is run; the build and test entry points it invokes remain the Integrator's.
 
 ### 3. Code conventions
 
@@ -85,6 +145,7 @@ The conventions below are the ones the kept code already follows. Each is taken 
 | ReSharper and Rider code style | `common.DotSettings`, `framework/Volo.Abp.sln.DotSettings` | the layered settings those files carry |
 | Package versions and the target framework | `Directory.Packages.props`, `global.json`, `NuGet.Config`, `latest-versions.json` | the central package versions and the SDK pin declared there; the version policy of this project is anchored by the Software Architect in the Software Architecture Document |
 | Angular and TypeScript style, formatting and lint rules | `npm/ng-packs/.eslintrc.json`, `npm/ng-packs/.prettierrc`, `npm/ng-packs/tsconfig.base.json`, `.prettierrc` | the rule sets those files declare |
+| Angular workspace layout, file naming, component and service patterns | `npm/ng-packs/guides/DEVELOPMENT_GUIDE.md` | "Use kebab-case for file names"; "Use PascalCase for class names"; "Use camelCase for variables and methods"; "Use UPPER_SNAKE_CASE for constants"; "Set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly on every component"; "Prefer signal `input()` / `output()` / `model()` over `@Input` / `@Output`"; the package layout under `src/lib/` — `components`, `services`, `models`, `enums`, `guards`, `resolvers`, `defaults`, `tokens`, `utils`, `validators` — and the `config/`, `proxy/`, `common/`, `admin/` sub-package form |
 | Commit message shape for the Angular workspace | `npm/ng-packs/CONTRIBUTING.md` | "Each commit message consists of a **header**, a **body** and a **footer**. The header has a special format that includes a **type**, a **scope** and a **subject**: `<type>(<scope>): <subject>`"; "Any line of the commit message cannot be longer 100 characters!"; the type vocabulary — `build`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `style`, `test`, `chore`; the scope vocabulary — the npm package names plus `packaging`, `scripts`, `template`, `changelog`; a revert begins with `revert:` |
 
 ### 4. Test conventions
@@ -93,11 +154,13 @@ The test material is the repository's own. The trees are `framework/test/` (one 
 
 - "Make the necessary changes, including unit/integration tests." — `docs/en/contribution/index.md`
 - "Before you commit, please ensure that your code passes the existing unit tests. New features should be accompanied by new tests. Every commit should contain only the changes related to the subject of that commit." — `npm/ng-packs/CONTRIBUTING.md`
+- "Run any relevant tests for the affected packages (for example, via Nx)." — `docs/en/contribution/angular-ui.md`; a change that touches one Angular package runs that package's specs, not the whole workspace.
+- "Test components in isolation"; "Mock external dependencies" — `npm/ng-packs/guides/DEVELOPMENT_GUIDE.md`, Testing section. Angular specs follow that shape, written beside the file they exercise.
 - The build and test entry points are `build/build-all.ps1`, `build/test-all.ps1` and `nupkg/unit_test.ps1`, owned by the Integrator; coverage reporting is `.github/workflows/` and `codecov.yml`.
 - A test verifies an element of the design or a requirement and cites it by its identifier; a test that only exercises a helper is recorded under the class or file it exercises.
 
 ### 5. What a review checks
-
+ 
 A change is reviewed when its branch carries `ready-for-review`. A review checks exactly these, and nothing about the reviewer's taste:
 
 1. **Trace.** Every element the change adds or alters cites what it comes from — a declared requirement, a use case, an entry point of the existing system, or the source anchor it was read from. An element with no upstream is not approvable.
