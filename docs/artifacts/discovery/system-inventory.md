@@ -644,8 +644,69 @@ One thing the history changes about the reading. The two weeks read here are not
 | AN-017 | `docs/en/modules/index.md` omits `client-simulation`, the eighteenth delivered module, which has its own `NuGet.md`, `.abpmdl`, `.abpsln` and 60 files under `modules/client-simulation/`. A reader of the module index cannot learn the module exists, and the delivery's own module list is therefore wrong by one | Document contradicted by the code | `docs/en/modules/index.md`; `modules/client-simulation/` (60 files); `modules/client-simulation/NuGet.md` | likely | low |
 
 ## Priorities
+Order is set by two things and nothing else: where the commit record shows the work going, and where the code concentrates. The owner's brief does not rank anything — it names the maintainer and "the ABP core framework" and stops — so in its place I use the weight of the code and the two weeks of history read in this iteration. Both point at the same places.
 
-Not yet recorded — written by the Priorities stage that follows, ordered by what the owner declared and where the code concentrates.
+The reading order below is for Excavation. It is not a judgement about what matters to the owner; it is where a reader who has one pass to spend should spend it.
+
+```plantuml
+@startuml
+title Reading order for the next phase, and what put each area where it is
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "First: the base everything else compiles against" {
+  component "1 — Volo.Abp.Core + Modularity\nAbpModule lifecycle, ModuleLoader,\nDI, type and assembly finding" as P1
+  component "2 — the convention engine\nAbpServiceConvention, AbpDbContext,\nUnitOfWork, repository registration" as P2
+}
+
+package "Second: where the defects actually land" {
+  component "3 — OpenIddict module\neight cache-coherence commits in nine days" as P3
+  component "4 — cross-cutting semantics\nauthorization, auditing, filters on\ninherited and derived types" as P4
+  component "5 — CMS Kit and Blogging\nnine consecutive security fixes" as P5
+}
+
+package "Third: the surfaces a consumer meets first" {
+  component "6 — CLI\nthe one entry point with real bodies read" as P6
+  component "7 — HTTP and API surface\napi-definition, proxies, dynamic clients" as P7
+  component "8 — templates and the Angular workspace\nhow a solution is actually born" as P8
+}
+
+package "Fourth: read once, record, and leave" {
+  component "9 — provider integrations\none pattern repeated 30 times" as P9
+  component "10 — docs/, test/, tools/, source-code/\nevidence and fixtures, not product" as P10
+}
+
+P1 --> P2 : compiles into
+P2 --> P3 : the stores and the cache sit on
+P2 --> P4
+P3 --> P5 : the same review found both
+P6 --> P7
+P8 --> P7 : generated clients read
+
+note bottom of P3
+  An area that needs eight corrective
+  commits on one theme in nine days is
+  not read once and understood.
+end note
+
+@enduml
+```
+
+| Order | Area | Why it comes first | Anchor |
+|---|---|---|---|
+| 1 | `framework/src/Volo.Abp.Core/` — the module system, DI, reflection | Everything in the delivery compiles against it and nothing in it can be understood in isolation from what depends on it. `AbpModule` defines the six lifecycle hooks every module overrides; `ModuleLoader` and `ModuleManager` decide what loads and when; the conventional registration decides what every other package's services resolve to. Read first because every later reading assumes its vocabulary | `framework/src/Volo.Abp.Core/Volo/Abp/Modularity/AbpModule.cs:12-176`; `framework/src/Volo.Abp.Core/Volo/Abp/Modularity/ModuleLoader.cs`; `framework/src/Volo.Abp.Core/Volo/Abp/DependencyInjection/` (43 files) |
+| 2 | The convention engine — `AbpServiceConvention`, `AbpDbContext`, `UnitOfWork`, repository registration | These three are how ABP turns ordinary classes into an application: `AbpServiceConvention` derives every HTTP route from a class name and a method name, `AbpDbContext` supplies the filters and conventions every module's schema inherits, and `UnitOfWork` decides every transaction boundary in the system. A reading that skips them will misread every module it opens afterwards | `framework/src/Volo.Abp.AspNetCore.Mvc/Volo/Abp/AspNetCore/Mvc/Conventions/AbpServiceConvention.cs:44-118`; `framework/src/Volo.Abp.EntityFrameworkCore/Volo/Abp/EntityFrameworkCore/AbpDbContext.cs`; `framework/src/Volo.Abp.Uow/Volo/Abp/Uow/UnitOfWork.cs`; `framework/src/Volo.Abp.Ddd.Domain/Volo/Abp/Domain/Repositories/RepositoryRegistrarBase.cs` |
+| 3 | `modules/openiddict/` | The most concentrated instability in the reading: eight commits on one theme in nine days, all of them about when the entity cache may be trusted against the database. It is also where a wrong answer is most expensive — this module issues every token in a generated application | `modules/openiddict/src/Volo.Abp.OpenIddict.Domain/Volo/Abp/OpenIddict/AbpOpenIddictCacheBase.cs`; commits `036cfe9`, `8af28e8`, `e87fd88`, `b3bcc8f`, `0d3c013`, `d1f0575`, `1be9e9c`, `47fba8e` |
+| 4 | Cross-cutting semantics — authorization, auditing, data filters, applied to inheritance | The release-hardening window spent more commits here than anywhere else: class-level authorization and features on inherited service methods (twice), audit attributes on inherited methods (twice), tenant and soft-delete filters on derived entities. These are the rules that silently decide who may call what and what gets recorded, and the history says their treatment of inheritance is not settled | commits `543614a`, `f4d0d77`, `03c4e09`, `e6b7c4d`, `bd8b11f`, `2e23fc4`; `framework/src/Volo.Abp.Authorization/`; `framework/src/Volo.Abp.Auditing/`; `framework/src/Volo.Abp.EntityFrameworkCore/Volo/Abp/EntityFrameworkCore/GlobalFilters/` |
+| 5 | `modules/cms-kit/`, `modules/blogging/` | Nine consecutive CMS Kit fixes and two Blogging ones, all in the same security review: sorting allow-lists bypassed, comment tooltips unencoded, regex backtracking in content widgets, caches not invalidated, unauthorized menu items exposed, unpublished posts visible, blog HTML rendered unsanitized. CMS Kit is also the largest module in the delivery at 949 files, and Blogging the third at 421 | `modules/cms-kit/src/`; `modules/blogging/src/`; commits `0c3cbe4`, `9792cf8`, `5edfbab`, `5092e24`, `d29f6bb`, `e8aef94`, `1248c22`, `404aeae`, `0948902`, `55fcab1`, `f319a0c` |
+| 6 | `framework/src/Volo.Abp.Cli/` and `Volo.Abp.Cli.Core/` | The only entry point whose bodies were read in this iteration, and the delivery's actual front door: a developer's first contact with ABP is `abp new`. Its command set (54 commands), its template pipeline (126 files under `ProjectBuilding/`) and its MCP mode are what turn the framework into a solution. It also carries a security surface of its own — four of the hardening commits touch CLI token files, package resource mappings and generated proxy code | `framework/src/Volo.Abp.Cli/Volo/Abp/Cli/Program.cs:14-60`; `framework/src/Volo.Abp.Cli.Core/Volo/Abp/Cli/CliService.cs`; `framework/src/Volo.Abp.Cli.Core/Volo/Abp/Cli/ProjectBuilding/` (126 files); commits `e5c1cd7`, `750c3a2`, `1496716` |
+| 7 | The HTTP and API surface — `Volo.Abp.Http`, `Volo.Abp.Http.Client`, `Volo.Abp.AspNetCore.Mvc` | Every client in every generated solution talks through it: the api-definition model that feeds proxy generation, the dynamic proxy interceptor, the static client proxies, the conventional routing. A defect here changes the wire contract of every application, which is why the migration guides document its changes version by version | `framework/src/Volo.Abp.Http/Volo/Abp/Http/Modeling/`; `framework/src/Volo.Abp.Http.Client/Volo/Abp/Http/Client/DynamicProxying/DynamicHttpProxyInterceptor.cs`; `framework/src/Volo.Abp.AspNetCore.Mvc/` (121 files); `docs/en/release-info/migration-guides/abp-11-0.md` |
+| 8 | `templates/` and `npm/ng-packs/` | How a solution is born, and how its Angular half is built. Read after the convention engine and the API surface, because a template is mostly a composition of both. The Angular workspace needs reading for a reason of its own: it is mid-migration between two test runners, and its six-month commit window is far steadier than the framework's two-week one | `templates/app/aspnet-core/src/`; `templates/module/`; `npm/ng-packs/packages/` (1,445 files); `npm/ng-packs/package.json`; commits `efb5579`, `6d81960`, `677eb6d` |
+| 9 | The provider integrations under `framework/src` | Around thirty packages, each one an adapter to a technology: EF Core's five database providers, MongoDB, Dapper, MemoryDb, Redis, RabbitMQ, Kafka, Azure Service Bus, Rebus, Dapr, six blob stores, three schedulers, MailKit, LDAP. They follow one repeated pattern, so after two or three the rest are read by difference. They come after the base because their job is to satisfy interfaces the base defines | `framework/src/Volo.Abp.EntityFrameworkCore.SqlServer/`; `framework/src/Volo.Abp.MongoDB/`; `framework/src/Volo.Abp.BlobStoring.*/`; `framework/src/Volo.Abp.EventBus.*/`; `framework/src/Volo.Abp.BackgroundJobs.*/` |
+| 10 | `docs/`, `test/`, `tools/`, `source-code/`, `ai-rules/` | Evidence about the system rather than the system: the documentation site is read where a page describes code that is present (and recorded as contradicted where it does not, AN-002, AN-004, AN-017); the benchmark harnesses and the packaged source copies are fixtures; the two auxiliary tools are 31 files of Go and C#. Read once for what they say, then left | `docs/en/` (5,433 files); `test/` (674 files); `tools/` (31 files); `source-code/` (37 files); `ai-rules/` (19 files) |
+
+The order is deliberately not by size. `modules/cms-kit` is the largest module and comes fifth; `framework/src/Volo.Abp.Core` is 313 files and comes first, because everything else is written in its terms. And two areas out of order would waste the reading: `modules/identityserver` (236 files) sits outside the first ten because it is a superseded authorisation server kept for compatibility (AN-005) — it is read for what it still serves, not for what it does; and `schemas/low-code` (51 files) is read last of all, because it describes a runtime the delivery does not contain (AN-001).
 
 ## Coverage
 **Measurement tools unavailable this iteration.** Four of the reading tools failed on every call and were not retried: `scm_get_code_outline` (the per-area definition and line count), `scm_find_code_names` (who calls a given type), `scm_anchor_element` (registering an `EP-NNN` against the paths that carry it) and `scm_get_unanchored_code` (which files no recovered element is anchored to). The consequences are recorded rather than worked around: the size figures below come from the repository tree and the manifest files, not from a measured definition count; no `EP-NNN` is registered in the trace graph, so its only anchor is the path and lines written in the Perimeter table; and this table cannot say which files no element covers. The next iteration repeats these four calls before it reads anything else.
