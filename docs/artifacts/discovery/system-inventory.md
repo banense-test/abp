@@ -232,7 +232,6 @@ end note
 Rows EP-004, EP-012, EP-015, EP-032 and EP-036 state the entry point as the code declares it; their bodies were not opened this iteration, so what each does beyond its declared contract is a hypothesis until Excavation reads it. The bodies behind EP-001 to EP-011, EP-013, EP-014 and EP-016 were opened and are recorded from what they run.
 
 ## Technology and Size
-
 One repository, five build systems' worth of technology: .NET (C# and Razor), TypeScript and Angular, PowerShell orchestration, JSON-schema metadata, and two auxiliary tools in Go and C#. The .NET side is the largest by far — 5,993 files in `framework/src` and 1,767 in `framework/test` alone.
 
 **Versions, from the four files that hold them.** `global.json` pins SDK `11.0.100` with `rollForward: latestFeature`. `common.props` sets `Version` to `11.1.0-preview` and `LeptonXVersion` to `6.1.0-preview`, and licenses the packages `LGPL-3.0-only`. `Directory.Packages.props` turns on central package management and pins every dependency in one place — `Microsoft.EntityFrameworkCore 11.0.0`, `OpenIddict.* 7.10.0`, `IdentityServer4 4.1.2`, `Autofac 9.1.0`, `MongoDB.Driver 3.14.1`, `RabbitMQ.Client 7.1.2`, `Confluent.Kafka 2.11.1`, `Elastic.Clients.Elasticsearch 8.19.27`, `Blazorise 2.3.0`, `MudBlazor 9.7.0`, `Microsoft.SemanticKernel 1.71.0`, `ModelContextProtocol 1.1.0`, `TickerQ 10.2.0`. Two pins are deliberately off the release line and the file says why: `MySql.EntityFrameworkCore 11.0.0-preview`, with the comment that 10.x fails on EF Core 11, and `Microsoft.AspNetCore.Razor.Language 6.0.36`, held on the 6.0 line while the rest of ASP.NET Core is `11.0.0`. `latest-versions.json` tops out at `11.0.1` (`leptonx 6.0.1`) — the released version the CLI advertises — while `common.props` already carries `11.1.0-preview` for the code in the tree.
@@ -258,7 +257,7 @@ package ".NET — C#, Razor, MSBuild" {
   component ["framework/src\n5,993 files\nVolo.Abp.* packages"] as A_FW
   component ["framework/test\n1,767 files\nxunit, Shouldly, NSubstitute"] as A_FWT
   component ["modules/\n5,305 files, 18 solutions\nper-module .slnx + .abpmdl + .abppkg"] as A_MOD
-  component ["templates/\n1,463 files\n7 template families"] as A_TPL
+  component ["templates/\n1,463 files, 6 family folders\nmicroservice lives in the CLI"] as A_TPL
   component ["test/ benchmark and perf harnesses\n674 files"] as A_TEST
 }
 
@@ -320,7 +319,7 @@ end note
 | `modules/feature-management` | C#, Razor, Blazor, JS | .NET; five UI faces; Riok.Mapperly `4.3.1` for its mapping | 246 | `modules/feature-management/src/` |
 | `modules/tenant-management` | C#, Razor, Blazor, JS | .NET; five UI faces, Mapperly mapping | 210 | `modules/tenant-management/src/` |
 | `modules/blob-storing-database` | C# | .NET; EF Core `11.0.0` and MongoDB stores, plus a console host | 120 | `modules/blob-storing-database/` |
-| `modules/audit-logging` | C# | .NET; EF Core and MongoDB stores | 117 | `modules/audit-logging/src/` |
+| `modules/audit-logging` | C# | .NET; EF Core and MongoDB stores, no UI project | 117 | `modules/audit-logging/src/` |
 | `modules/background-jobs` | C# | .NET; Hangfire `1.8.21`, Quartz `3.15.0`, TickerQ `10.2.0`, RabbitMQ.Client `7.1.2` demo hosts | 112 | `modules/background-jobs/app/`; `Directory.Packages.props` |
 | `modules/account` | C#, Razor | .NET; MVC pages, OpenIddict and IdentityServer variants | 202 | `modules/account/src/` |
 | `modules/virtual-file-explorer` | C#, Razor, JS | .NET; one MVC page plus a demo app with a `Directory.Packages.props` of its own | 85 | `modules/virtual-file-explorer/` |
@@ -328,7 +327,7 @@ end note
 | `modules/users` | C# | .NET; abstractions, domain, EF Core and MongoDB base repositories | 52 | `modules/users/src/` |
 | `npm/ng-packs` | TypeScript, HTML, SCSS | Angular `~22.1.0`, TypeScript `~6.0.0`, Nx `~22.7.5`, ng-packagr `~22.1.0`, ng-bootstrap `~21.0.0`, ngx-datatable `~25.1.0`, Jest `~30.4.2` and Vitest `^4.0.0`; licence `MIT` | 1,544 | `npm/ng-packs/package.json`; `npm/ng-packs/nx.json`; `npm/ng-packs/tsconfig.base.json` |
 | `npm/packs` | JavaScript, JSON | Node asset packs; each carries a `package.json` and an `abp.resourcemapping.js` mapping its files into the bundling system | 192 | `npm/packs/core/abp.resourcemapping.js`; `npm/packs/utils/package.json` |
-| `templates/` | C#, Razor, TypeScript, HTML, XAML | Seven families: layered `app/` (Angular plus aspnet-core with MVC, Blazor Server, Blazor WebApp, Blazor WASM, tiered variants, AuthServer and DbMigrator), `app-nolayers/`, `module/`, `console/`, `maui/`, `wpf/`; `templates/Directory.Packages.props` and `templates/NuGet.Config` pin the generated projects | 1,463 | `templates/app/`; `templates/app-nolayers/`; `templates/module/`; `templates/console/`; `templates/maui/`; `templates/wpf/`; `templates/Directory.Packages.props` |
+| `templates/` | C#, Razor, TypeScript, HTML, XAML | Six family folders: layered `app/` (Angular plus aspnet-core with MVC, Blazor Server, Blazor WebApp, Blazor WASM, tiered variants, AuthServer and DbMigrator), `app-nolayers/`, `module/`, `console/`, `maui/`, `wpf/`; `templates/Directory.Packages.props` and `templates/NuGet.Config` pin the generated projects. The microservice family is not here — it is built from templates embedded in the CLI | 1,463 | `templates/app/`; `templates/app-nolayers/`; `templates/module/`; `templates/console/`; `templates/maui/`; `templates/wpf/`; `templates/Directory.Packages.props` |
 | `schemas/low-code` | JSON Schema | Draft-style JSON Schema, 50 descriptor files plus `manifest.json` declaring `"version": "10.8"` and a `publicBaseUrl` under `rel-10.8` | 51 | `schemas/low-code/manifest.json`; `schemas/low-code/definitions/` |
 | `docs/` | Markdown, JSON, images | The documentation site content and its navigation and parameter files; no site generator is in the repository | 5,437 | `docs/en/`; `docs/en/docs-nav.json`; `docs/en/docs-params.json`; `docs/docs-langs.json` |
 | `build/`, `deploy/`, `nupkg/` | PowerShell | PowerShell scripts: `build-all.ps1`, `test-all.ps1`, the eight numbered deploy steps, the NuGet pack and push scripts, plus the `plink.exe` and `nuget.exe` binaries | 23 | `build/build-all.ps1`; `build/test-all.ps1`; `deploy/`; `nupkg/` |
