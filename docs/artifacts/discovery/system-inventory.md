@@ -810,7 +810,7 @@ Read means the file was opened and its body is the basis of what the artifact sa
 ## Traceability
 Every element below was recovered from the code, not derived from a declared requirement: the `EP-NNN` rows come from the entry points the repository exposes, the `AN-NNN` rows from what the tree and the commit record show. Their `Traces From` is therefore empty, and the anchor written beside each in Perimeter and Anomalies is its source.
 
-Two anomalies sit on an entry point and carry a `DependsOn` edge to it. AN-006 is a defect in how the OpenIddict token cache behaves, and it is observable at `EP-011` — the token endpoint — and at `EP-014`, the cleanup worker that reads and deletes the same cache. AN-008 is a template family the documentation offers and `templates/` lacks; it is reachable only through `EP-004`, the CLI command that generates a microservice solution from its own embedded templates. The other fifteen anomalies sit on code that no entry point of this delivery passes through — a store with no UI (AN-010), a schema with no runtime (AN-001), a document that contradicts the code (AN-003, AN-004, AN-017), a duplicated asset set (AN-011), a superseded module (AN-005) — so they carry no edge, and their anchor is their evidence.
+Two anomalies sit on an entry point and carry a `DependsOn` edge to it. AN-006 is a defect in how the OpenIddict token cache behaves, and it is observable at `EP-011` — the token endpoint — and at `EP-014`, the cleanup worker that reads and deletes the same cache. AN-008 is a template family the documentation offers and `templates/` lacks; it is reachable only through `EP-004`, the CLI command that generates a microservice solution from its own embedded templates. The other eighteen anomalies sit on code that no entry point of this delivery passes through — a store with no UI (AN-010), a schema with no runtime (AN-001), a document that contradicts the code (AN-003, AN-004, AN-017), a duplicated asset set (AN-011), a superseded module (AN-005), a binary with no source (AN-018), a version authority split four ways (AN-019), the owner's brief itself (AN-020) — so they carry no edge, and their anchor is their evidence.
 
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
@@ -867,4 +867,7 @@ Two anomalies sit on an entry point and carry a `DependsOn` edge to it. AN-006 i
 | AN-015 | — | — | — |
 | AN-016 | — | — | — |
 | AN-017 | — | — | — |
+| AN-018 | — | — | — |
+| AN-019 | — | — | — |
+| AN-020 | — | — | — |
 
