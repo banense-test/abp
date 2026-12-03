@@ -1,10 +1,12 @@
+For how a change is requested, labelled and reviewed in this repository, `docs/CONTRIBUTING.md` holds over any other guide in it.
+
 # Contributing to ABP Angular UI
 
 We would love for you to contribute to ABP Angular UI and help make it even better than it is today.
 
 # Development
 
-Run `yarn` to install all dependencies, then run `yarn prepare:workspace` to prepare the ABP packages (might take 2 minutes).
+Run `yarn` to install all dependencies, then run `yarn prepare:workspace` to prepare the ABP packages (might take 2 minutes).
 
 Run `yarn start` to start the `dev-app`. Navigate to http://localhost:4200/.
 

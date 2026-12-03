@@ -1,3 +1,5 @@
+For how a change is requested, labelled and reviewed in this repository, `docs/CONTRIBUTING.md` holds over any other guide in it.
+
 ```json
 //[doc-seo]
 {

@@ -1,3 +1,5 @@
+For how a change is requested, labelled and reviewed in this repository, `docs/CONTRIBUTING.md` holds over any other guide in it.
+
 ```json
 //[doc-seo]
 {
@@ -40,7 +42,7 @@ If you have a feature idea for the framework or modules, [create an issue](https
 
 ABP has a flexible [localization system](../framework/fundamentals/localization.md). You can create localized user interfaces for your own application.
 
-In addition to that, the framework and the [pre-build modules](../modules) have localized texts. As an example, see [the localization texts for the Volo.Abp.UI package](https://github.com/abpframework/abp/blob/master/framework/src/Volo.Abp.UI/Localization/Resources/AbpUi/en.json). 
+In addition to that, the framework and the [pre-build modules](../modules) have localized texts. As an example, see [the localization texts for the Volo.Abp.UI package](https://github.com/abpframework/abp/blob/master/framework/src/Volo.Abp.UI/Localization/Resources/AbpUi/en.json).
 
 ### Using the "abp translate" command
 
@@ -59,7 +61,7 @@ If you want to make a change on a specific resource file, you can find the file 
 
 ### Commercial Modules
 
-The commercial modules are not open source, and their localization files are not available in the public repository. The open-source module, `Account`, and the commercial module, `Account.Pro`, may have different translations. 
+The commercial modules are not open source, and their localization files are not available in the public repository. The open-source module, `Account`, and the commercial module, `Account.Pro`, may have different translations.
 
 If you would like to translate a commercial module, please [create an issue](https://github.com/abpframework/abp/issues/new) on Github, and we will provide the necessary files (`abp-translation.json` for one or all modules).
 
@@ -70,4 +72,4 @@ If you find any bug, please [create an issue on the Github repository](https://g
 ## See Also
 
 * [Contribution Guide for the Angular UI](angular-ui.md)
-* [ABP Community Talks 2022.4: How can you contribute to the open source ABP?](https://www.youtube.com/watch?v=Wz4Z-O-YoPg&list=PLsNclT2aHJcOsPustEkzG6DywiO8eh0lB)
+* [ABP Community Talks 2022.4: How can you contribute to the open source ABP?](https://www.youtube.com/watch?v=Wz4Z-O-YoPg&list=PLsNclT2aHJcOsPustEkz6DywiO8eh0lB)
